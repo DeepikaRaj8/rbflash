@@ -53,3 +53,12 @@ h1{font-size:clamp(2.2rem,6vw,4rem);margin:8px 0 20px;font-weight:700}
 .emo{font-size:min(17vh,27vw);line-height:1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
 .shade .emo{filter:brightness(0) opacity(.5)}
 @keyframes wig{25%{transform:translateX(-1.5vmin)}75%{transform:translateX(1.5vmin)}}
+
+.glyph.word.tamil{font-size:min(18vh,11vw)}
+.name.tamil{font-family:'Noto Sans Tamil','Latha','Nirmala UI','Tamil Sangam MN',sans-serif;font-size:min(7.5vh,7vw);text-align:center;padding:0 3vw}
+
+/* picture cards: fixed picture box so the name never overlaps */
+.pic{width:min(50vh,70vw);height:min(50vh,70vw);flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:4vh}
+.pic .photo{width:100%;height:100%}
+.pic .glyph.emoji{font-size:min(38vh,53vw);line-height:1}
+#card .name{flex-shrink:0;line-height:1.35;margin-top:2vh;max-width:94vw;text-align:center}

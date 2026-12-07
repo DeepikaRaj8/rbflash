@@ -35,6 +35,11 @@ const E = list => list.map(([name, emoji]) => ({name, emoji}));
 const FRUITS = E([['Apple','🍎'],['Banana','🍌'],['Orange','🍊'],['Grapes','🍇'],['Strawberry','🍓'],['Watermelon','🍉'],['Mango','🥭'],['Pineapple','🍍'],['Cherry','🍒'],['Peach','🍑'],['Pear','🍐'],['Lemon','🍋'],['Coconut','🥥'],['Kiwi','🥝'],['Melon','🍈']]);
 const VEGETABLES = E([['Carrot','🥕'],['Tomato','🍅'],['Potato','🥔'],['Corn','🌽'],['Broccoli','🥦'],['Cucumber','🥒'],['Eggplant','🍆'],['Onion','🧅'],['Garlic','🧄'],['Chili Pepper','🌶️'],['Bell Pepper','🫑'],['Mushroom','🍄'],['Lettuce','🥬'],['Sweet Potato','🍠'],['Beans','🫘']]);
 const VEHICLES = E([['Car','🚗'],['Bus','🚌'],['Truck','🚚'],['Train','🚆'],['Airplane','✈️'],['Helicopter','🚁'],['Bicycle','🚲'],['Motorcycle','🏍️'],['Boat','⛵'],['Ship','🚢'],['Ambulance','🚑'],['Fire Truck','🚒'],['Police Car','🚓'],['Taxi','🚕'],['Tractor','🚜'],['Rocket','🚀'],['Scooter','🛵'],['Auto Rickshaw','🛺'],['Van','🚐'],['Metro','🚇']]);
+// Tamil versions reuse the same pictures (and photo files); `en` keeps the English name for the photo filename
+const TA = (list, names) => list.map((x, i) => ({...x, en: x.name, name: names[i]}));
+const FRUITS_TA = TA(FRUITS, ['ஆப்பிள்','வாழைப்பழம்','ஆரஞ்சு','திராட்சை','ஸ்ட்ராபெர்ரி','தர்பூசணி','மாம்பழம்','அன்னாசி','செர்ரி','பீச்','பேரிக்காய்','எலுமிச்சை','தேங்காய்','கிவி','முலாம்பழம்']);
+const VEG_TA = TA(VEGETABLES, ['கேரட்','தக்காளி','உருளைக்கிழங்கு','சோளம்','ப்ரோக்கோலி','வெள்ளரிக்காய்','கத்திரிக்காய்','வெங்காயம்','பூண்டு','மிளகாய்','குடமிளகாய்','காளான்','சாலட் கீரை','சர்க்கரைவள்ளிக்கிழங்கு','பீன்ஸ்']);
+const VEHICLES_TA = TA(VEHICLES, ['மகிழுந்து','பேருந்து','சரக்குந்து','தொடர்வண்டி','வானூர்தி','உலங்கு வானூர்தி','மிதிவண்டி','உந்துருளி','படகு','கப்பல்','அவசர ஊர்தி','தீயணைப்பு வண்டி','காவல் ஊர்தி','வாடகை மகிழுந்து','உழவு இயந்திரம்','விண்கலம்','இருசக்கர வாகனம்','தானி','சிற்றுந்து','சுரங்கத் தொடர்வண்டி']);
 const CATEGORIES = [
   {id:'caps',   title:'Capital Letters', icon:'A', type:'text',  items:A('A','Z')},
   {id:'tamil-uyir', title:'Tamil Uyir (உயிர்)', icon:'அ', type:'text', cls:'tamil', lang:'ta-IN', items:['அ','ஆ','இ','ஈ','உ','ஊ','எ','ஏ','ஐ','ஒ','ஓ','ஔ']},
@@ -48,6 +53,11 @@ const CATEGORIES = [
   {id:'fruits', title:'Fruits',           icon:'🍎', type:'animal', items:FRUITS},
   {id:'veggies',title:'Vegetables',       icon:'🥕', type:'animal', items:VEGETABLES},
   {id:'vehicles',title:'Vehicles',        icon:'🚗', type:'animal', items:VEHICLES},
+  {id:'tamil-months', title:'Tamil Months (தமிழ் மாதம்)', icon:'தை', type:'word', cls:'tamil', lang:'ta-IN', items:['சித்திரை','வைகாசி','ஆனி','ஆடி','ஆவணி','புரட்டாசி','ஐப்பசி','கார்த்திகை','மார்கழி','தை','மாசி','பங்குனி']},
+  {id:'days-ta', title:'Days in Tamil (கிழமைகள்)', icon:'திங்', type:'word', cls:'tamil', lang:'ta-IN', items:['திங்கள்','செவ்வாய்','புதன்','வியாழன்','வெள்ளி','சனி','ஞாயிறு']},
+  {id:'fruits-ta', imgDir:'fruits', title:'Fruits in Tamil (பழங்கள்)', icon:'🍎', type:'animal', cls:'tamil', lang:'ta-IN', items:FRUITS_TA},
+  {id:'veggies-ta', imgDir:'veggies', title:'Vegetables in Tamil (காய்கறிகள்)', icon:'🥕', type:'animal', cls:'tamil', lang:'ta-IN', items:VEG_TA},
+  {id:'vehicles-ta', imgDir:'vehicles', title:'Vehicles in Tamil (வாகனங்கள்)', icon:'🚗', type:'animal', cls:'tamil', lang:'ta-IN', items:VEHICLES_TA},
   {id:'colors', title:'Colors',          icon:'\u25A0', type:'color', items:COLOR_CARDS}
 ];
 const COLORS = ['#FFD6A5','#FFADAD','#FDFFB6','#CAFFBF','#9BF6FF','#A0C4FF','#BDB2FF','#FFC6FF'];
@@ -121,8 +131,8 @@ function render(){
   $('player').style.background = bg;
   if (cat.type === 'match') buildMatch(el, it);
   else if (cat.type === 'text') el.innerHTML = `<div class="glyph ${cat.cls || ''}">${it}</div>`;
-  else if (cat.type === 'word') el.innerHTML = `<div class="glyph word">${it}</div>`;
-  else if (cat.type === 'animal') el.innerHTML = `<img class="photo" src="images/${cat.id}/${slug(it.name)}.jpg" data-e="${it.emoji}" alt="${it.name}" onerror="useEmoji(this)"><div class="name">${it.name}</div>`;
+  else if (cat.type === 'word') el.innerHTML = `<div class="glyph word ${cat.cls || ''}">${it}</div>`;
+  else if (cat.type === 'animal') el.innerHTML = `<div class="pic"><img class="photo" src="images/${cat.imgDir || cat.id}/${slug(it.en || it.name)}.jpg" data-e="${it.emoji}" alt="${it.name}" onerror="useEmoji(this)"></div><div class="name ${cat.cls || ''}">${it.name}</div>`;
   else if (cat.type === 'num') el.innerHTML = `<div class="num" style="display:contents"><div class="glyph">${it}</div><div class="dots">${'<i></i>'.repeat(it)}</div></div>`;
   else if (cat.type === 'color') el.innerHTML = `<div class="glyph" style="font-size:0"><div class="sq" style="background:${it.hex}"></div></div><div class="name">${it.name}</div>`;
   else el.innerHTML = `<div class="glyph" style="font-size:0"><svg viewBox="0 0 100 100" fill="currentColor">${SHAPES[it]}</svg></div><div class="name">${it}</div>`;
