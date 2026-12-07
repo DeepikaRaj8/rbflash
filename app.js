@@ -10,11 +10,26 @@ const SHAPES = {
   Oval:'<ellipse cx="50" cy="50" rx="46" ry="30"/>',
   Diamond:'<polygon points="50,4 92,50 50,96 8,50"/>'
 };
+const COLOR_CARDS = [
+  {name:'Red',hex:'#E03131'},{name:'Blue',hex:'#1C7ED6'},{name:'Yellow',hex:'#FFD43B'},
+  {name:'Green',hex:'#2F9E44'},{name:'Orange',hex:'#F76707'},{name:'Purple',hex:'#7048E8'},
+  {name:'Pink',hex:'#F783AC'},{name:'Brown',hex:'#8B5A2B'},{name:'Black',hex:'#212529'},{name:'White',hex:'#FFFFFF'}
+];
+const ANIMALS = [
+  ['Dog','\u{1F436}'],['Cat','\u{1F431}'],['Cow','\u{1F42E}'],['Pig','\u{1F437}'],['Horse','\u{1F434}'],
+  ['Sheep','\u{1F411}'],['Duck','\u{1F986}'],['Chicken','\u{1F414}'],['Rabbit','\u{1F430}'],['Lion','\u{1F981}'],
+  ['Tiger','\u{1F42F}'],['Elephant','\u{1F418}'],['Monkey','\u{1F435}'],['Giraffe','\u{1F992}'],['Zebra','\u{1F993}'],
+  ['Bear','\u{1F43B}'],['Fish','\u{1F41F}'],['Frog','\u{1F438}'],['Butterfly','\u{1F98B}'],['Turtle','\u{1F422}']
+].map(([name, emoji]) => ({name, emoji}));
 const CATEGORIES = [
   {id:'caps',   title:'Capital Letters', icon:'A', type:'text',  items:A('A','Z')},
   {id:'small',  title:'Small Letters',   icon:'a', type:'text',  items:A('a','z')},
   {id:'numbers',title:'Numbers',         icon:'7', type:'num',   items:Array.from({length:20},(_, i)=>i+1)},
-  {id:'shapes', title:'Shapes',          icon:'\u25B2', type:'shape', items:Object.keys(SHAPES)}
+  {id:'shapes', title:'Shapes',          icon:'\u25B2', type:'shape', items:Object.keys(SHAPES)},
+  {id:'months', title:'Months',          icon:'Jan', type:'word', items:['January','February','March','April','May','June','July','August','September','October','November','December']},
+  {id:'days',   title:'Days of the Week', icon:'Mon', type:'word', items:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']},
+  {id:'animals',title:'Animals',          icon:'\u{1F436}', type:'animal', items:ANIMALS},
+  {id:'colors', title:'Colors',          icon:'\u25A0', type:'color', items:COLOR_CARDS}
 ];
 const COLORS = ['#FFD6A5','#FFADAD','#FDFFB6','#CAFFBF','#9BF6FF','#A0C4FF','#BDB2FF','#FFC6FF'];
 
@@ -48,14 +63,18 @@ function start(c){
 }
 function render(){
   const it = deck[idx], el = $('card');
-  el.style.background = COLORS[idx % COLORS.length];
-  $('player').style.background = COLORS[idx % COLORS.length];
+  const bg = cat.type === 'color' ? '#D9D9D9' : COLORS[idx % COLORS.length];
+  el.style.background = bg;
+  $('player').style.background = bg;
   if (cat.type === 'text') el.innerHTML = `<div class="glyph">${it}</div>`;
+  else if (cat.type === 'word') el.innerHTML = `<div class="glyph word">${it}</div>`;
+  else if (cat.type === 'animal') el.innerHTML = `<div class="glyph emoji">${it.emoji}</div><div class="name">${it.name}</div>`;
   else if (cat.type === 'num') el.innerHTML = `<div class="num" style="display:contents"><div class="glyph">${it}</div><div class="dots">${'<i></i>'.repeat(it)}</div></div>`;
+  else if (cat.type === 'color') el.innerHTML = `<div class="glyph" style="font-size:0"><div class="sq" style="background:${it.hex}"></div></div><div class="name">${it.name}</div>`;
   else el.innerHTML = `<div class="glyph" style="font-size:0"><svg viewBox="0 0 100 100" fill="currentColor">${SHAPES[it]}</svg></div><div class="name">${it}</div>`;
   el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
   $('barFill').style.width = ((idx + 1) / deck.length * 100) + '%';
-  speak(String(it));
+  speak(typeof it === 'object' ? it.name : String(it));
 }
 function speak(t){
   if (!opts.sound || !('speechSynthesis' in window)) return;

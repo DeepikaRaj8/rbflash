@@ -17,9 +17,11 @@ h1{font-size:clamp(2.2rem,6vw,4rem);margin:8px 0 20px;font-weight:700}
 #card.pop .glyph{animation:pop .22s ease-out}
 @keyframes pop{from{transform:scale(.7);opacity:.3}to{transform:scale(1);opacity:1}}
 .glyph{font-family:"Andika","Century Gothic","Comic Sans MS",sans-serif;font-weight:400;font-size:min(62vh,70vw);line-height:1;}
-.glyph.word{font-size:min(20vh,16vw)}
+.glyph.emoji{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-size:min(48vh,60vw)}
+.glyph.word{font-size:min(20vh,13vw)}
 #card svg{width:min(60vh,70vw);height:min(60vh,70vw);}
 .name{font-family:"Andika","Century Gothic",sans-serif;font-size:min(9vh,9vw);font-weight:400}
+.sq{width:min(55vh,65vw);height:min(55vh,65vw);border-radius:6%;border:4px solid rgba(0,0,0,.15)}
 .dots{display:grid;grid-template-columns:repeat(10,1fr);gap:1.4vmin;width:min(70vw,60vh)}
 .dots i{aspect-ratio:1;border-radius:50%;background:#2B2B3A}
 .num .glyph{font-size:min(42vh,50vw)}
