@@ -14,9 +14,10 @@ h1{font-size:clamp(2.2rem,6vw,4rem);margin:8px 0 20px;font-weight:700}
 .pill[aria-pressed=true]::before{content:"\2713  "}
 #player{color:#2B2B3A;overflow:hidden}
 #card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh}
-#card.pop .glyph{animation:pop .22s ease-out}
+#card.pop .glyph,#card.pop .photo{animation:pop .22s ease-out}
 @keyframes pop{from{transform:scale(.7);opacity:.3}to{transform:scale(1);opacity:1}}
 .glyph{font-family:"Andika","Century Gothic","Comic Sans MS",sans-serif;font-weight:400;font-size:min(62vh,70vw);line-height:1;}
+.photo{width:min(56vh,76vw);height:min(56vh,76vw);object-fit:cover;border-radius:5vmin;background:rgba(255,255,255,.5);box-shadow:0 1vmin 3vmin rgba(0,0,0,.2)}
 .glyph.emoji{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-size:min(48vh,60vw)}
 .glyph.tamil{font-family:'Noto Sans Tamil','Latha','Nirmala UI','Tamil Sangam MN',sans-serif;font-size:min(50vh,60vw)}
 .glyph.word{font-size:min(20vh,13vw)}
@@ -37,4 +38,18 @@ h1{font-size:clamp(2.2rem,6vw,4rem);margin:8px 0 20px;font-weight:700}
 .big{font:700 1.8rem inherit;font-family:inherit;padding:20px 40px;border-radius:999px;border:0;background:#FFD43B;color:#2B2B3A;box-shadow:0 6px 0 rgba(0,0,0,.15);cursor:pointer}
 .big.alt{background:#fff}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
-@media (prefers-reduced-motion:reduce){#card.pop .glyph{animation:none}}
+@media (prefers-reduced-motion:reduce){#card.pop .glyph,#card.pop .photo{animation:none}}
+
+/* Shadow match */
+#player.match .zone{display:none}
+#player.match #card{gap:6vh}
+.mrow{display:flex;gap:6vmin;justify-content:center}
+.drag,.slot{width:min(25vh,40vw);height:min(25vh,40vw);border-radius:5vmin;display:flex;align-items:center;justify-content:center}
+.drag{background:#fff;box-shadow:0 1vmin 0 rgba(0,0,0,.15);touch-action:none;cursor:grab;position:relative;z-index:5}
+.drag.lift{z-index:20;box-shadow:0 2vmin 4vmin rgba(0,0,0,.25)}
+.slot{background:rgba(255,255,255,.45);border:.8vmin dashed rgba(0,0,0,.3)}
+.slot.done{background:#fff;border:.8vmin solid #2F9E44;animation:pop .3s}
+.slot.no{animation:wig .35s}
+.emo{font-size:min(17vh,27vw);line-height:1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.shade .emo{filter:brightness(0) opacity(.5)}
+@keyframes wig{25%{transform:translateX(-1.5vmin)}75%{transform:translateX(1.5vmin)}}

@@ -8,7 +8,17 @@ const SHAPES = {
   Star:'<polygon points="50,5 61,38 96,38 68,58 78,92 50,71 22,92 32,58 4,38 39,38"/>',
   Heart:'<path d="M50 90 C10 60 5 30 25 18 C38 10 48 18 50 28 C52 18 62 10 75 18 C95 30 90 60 50 90Z"/>',
   Oval:'<ellipse cx="50" cy="50" rx="46" ry="30"/>',
-  Diamond:'<polygon points="50,4 92,50 50,96 8,50"/>'
+  Diamond:'<polygon points="50,4 92,50 50,96 8,50"/>',
+  Pentagon:'<polygon points="50,6 94,38 77,92 23,92 6,38"/>',
+  Hexagon:'<polygon points="25,8 75,8 98,50 75,92 25,92 2,50"/>',
+  Octagon:'<polygon points="30,6 70,6 94,30 94,70 70,94 30,94 6,70 6,30"/>',
+  Crescent:'<mask id="cm"><rect width="100" height="100" fill="#fff"/><circle cx="68" cy="38" r="34" fill="#000"/></mask><circle cx="50" cy="50" r="44" mask="url(#cm)"/>',
+  Cross:'<polygon points="38,6 62,6 62,38 94,38 94,62 62,62 62,94 38,94 38,62 6,62 6,38 38,38"/>',
+  Arrow:'<polygon points="6,38 58,38 58,16 94,50 58,84 58,62 6,62"/>',
+  Trapezoid:'<polygon points="28,20 72,20 96,80 4,80"/>',
+  Parallelogram:'<polygon points="26,22 96,22 74,78 4,78"/>',
+  Semicircle:'<path d="M6 70 A44 44 0 0 1 94 70 Z"/>',
+  Ring:'<circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" stroke-width="22"/>'
 };
 const COLOR_CARDS = [
   {name:'Red',hex:'#E03131'},{name:'Blue',hex:'#1C7ED6'},{name:'Yellow',hex:'#FFD43B'},
@@ -21,6 +31,10 @@ const ANIMALS = [
   ['Tiger','\u{1F42F}'],['Elephant','\u{1F418}'],['Monkey','\u{1F435}'],['Giraffe','\u{1F992}'],['Zebra','\u{1F993}'],
   ['Bear','\u{1F43B}'],['Fish','\u{1F41F}'],['Frog','\u{1F438}'],['Butterfly','\u{1F98B}'],['Turtle','\u{1F422}']
 ].map(([name, emoji]) => ({name, emoji}));
+const E = list => list.map(([name, emoji]) => ({name, emoji}));
+const FRUITS = E([['Apple','🍎'],['Banana','🍌'],['Orange','🍊'],['Grapes','🍇'],['Strawberry','🍓'],['Watermelon','🍉'],['Mango','🥭'],['Pineapple','🍍'],['Cherry','🍒'],['Peach','🍑'],['Pear','🍐'],['Lemon','🍋'],['Coconut','🥥'],['Kiwi','🥝'],['Melon','🍈']]);
+const VEGETABLES = E([['Carrot','🥕'],['Tomato','🍅'],['Potato','🥔'],['Corn','🌽'],['Broccoli','🥦'],['Cucumber','🥒'],['Eggplant','🍆'],['Onion','🧅'],['Garlic','🧄'],['Chili Pepper','🌶️'],['Bell Pepper','🫑'],['Mushroom','🍄'],['Lettuce','🥬'],['Sweet Potato','🍠'],['Beans','🫘']]);
+const VEHICLES = E([['Car','🚗'],['Bus','🚌'],['Truck','🚚'],['Train','🚆'],['Airplane','✈️'],['Helicopter','🚁'],['Bicycle','🚲'],['Motorcycle','🏍️'],['Boat','⛵'],['Ship','🚢'],['Ambulance','🚑'],['Fire Truck','🚒'],['Police Car','🚓'],['Taxi','🚕'],['Tractor','🚜'],['Rocket','🚀'],['Scooter','🛵'],['Auto Rickshaw','🛺'],['Van','🚐'],['Metro','🚇']]);
 const CATEGORIES = [
   {id:'caps',   title:'Capital Letters', icon:'A', type:'text',  items:A('A','Z')},
   {id:'tamil-uyir', title:'Tamil Uyir (உயிர்)', icon:'அ', type:'text', cls:'tamil', lang:'ta-IN', items:['அ','ஆ','இ','ஈ','உ','ஊ','எ','ஏ','ஐ','ஒ','ஓ','ஔ']},
@@ -30,6 +44,10 @@ const CATEGORIES = [
   {id:'months', title:'Months',          icon:'Jan', type:'word', items:['January','February','March','April','May','June','July','August','September','October','November','December']},
   {id:'days',   title:'Days of the Week', icon:'Mon', type:'word', items:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']},
   {id:'animals',title:'Animals',          icon:'\u{1F436}', type:'animal', items:ANIMALS},
+  {id:'match', title:'Shadow Match', icon:'🐘', type:'match', items:[]},
+  {id:'fruits', title:'Fruits',           icon:'🍎', type:'animal', items:FRUITS},
+  {id:'veggies',title:'Vegetables',       icon:'🥕', type:'animal', items:VEGETABLES},
+  {id:'vehicles',title:'Vehicles',        icon:'🚗', type:'animal', items:VEHICLES},
   {id:'colors', title:'Colors',          icon:'\u25A0', type:'color', items:COLOR_CARDS}
 ];
 const COLORS = ['#FFD6A5','#FFADAD','#FDFFB6','#CAFFBF','#9BF6FF','#A0C4FF','#BDB2FF','#FFC6FF'];
@@ -57,9 +75,43 @@ CATEGORIES.forEach((c, i) => {
 });
 
 // ---- Player ----
+const shuffled = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
+// Shadow match: 10 cards, 2 animals each, every animal used once per game
+const makePairs = () => { const a = shuffled(ANIMALS); return Array.from({length: 10}, (_, i) => [a[2 * i], a[2 * i + 1]]); };
+function buildMatch(el, pair){
+  const sh = Math.random() < .5 ? pair : [pair[1], pair[0]];
+  const tile = (cls, a) => `<div class="${cls}" data-k="${a.name}"><div class="emo">${a.emoji}</div></div>`;
+  el.innerHTML = `<div class="mrow">${pair.map(a => tile('drag', a)).join('')}</div><div class="mrow">${sh.map(a => tile('slot shade', a)).join('')}</div>`;
+  let left = 2; const token = deck, at = idx;
+  el.querySelectorAll('.drag').forEach(d => makeDraggable(d, () => {
+    if (--left === 0) setTimeout(() => { if (deck === token && idx === at && !$('player').classList.contains('hidden')) next(); }, 1300);
+  }));
+}
+function makeDraggable(d, onMatch){
+  let sx, sy, on = false;
+  d.addEventListener('pointerdown', e => { on = true; sx = e.clientX; sy = e.clientY; d.setPointerCapture(e.pointerId); d.style.transition = 'none'; d.classList.add('lift'); speak(d.dataset.k); });
+  d.addEventListener('pointermove', e => { if (on) d.style.transform = `translate(${e.clientX - sx}px,${e.clientY - sy}px) scale(1.08)`; });
+  const drop = e => {
+    if (!on) return; on = false; d.classList.remove('lift');
+    d.style.pointerEvents = 'none';
+    const t = document.elementFromPoint(e.clientX, e.clientY);
+    d.style.pointerEvents = '';
+    const slot = t && t.closest('.slot:not(.done)');
+    if (slot && slot.dataset.k === d.dataset.k) {
+      slot.classList.add('done'); slot.classList.remove('shade');
+      d.style.visibility = 'hidden'; d.style.pointerEvents = 'none'; onMatch();
+    } else {
+      if (slot) { slot.classList.add('no'); setTimeout(() => slot.classList.remove('no'), 400); }
+      d.style.transition = 'transform .25s'; d.style.transform = '';
+    }
+  };
+  d.addEventListener('pointerup', drop); d.addEventListener('pointercancel', drop);
+}
 function start(c){
-  cat = c; deck = [...c.items]; idx = 0;
-  if (opts.shuffle) for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  cat = c; idx = 0;
+  deck = c.type === 'match' ? makePairs() : [...c.items];
+  if (opts.shuffle && c.type !== 'match') deck = shuffled(deck);
+  $('player').classList.toggle('match', c.type === 'match');
   show('player'); render(); startTimer();
 }
 function render(){
@@ -67,16 +119,20 @@ function render(){
   const bg = cat.type === 'color' ? '#D9D9D9' : COLORS[idx % COLORS.length];
   el.style.background = bg;
   $('player').style.background = bg;
-  if (cat.type === 'text') el.innerHTML = `<div class="glyph ${cat.cls || ''}">${it}</div>`;
+  if (cat.type === 'match') buildMatch(el, it);
+  else if (cat.type === 'text') el.innerHTML = `<div class="glyph ${cat.cls || ''}">${it}</div>`;
   else if (cat.type === 'word') el.innerHTML = `<div class="glyph word">${it}</div>`;
-  else if (cat.type === 'animal') el.innerHTML = `<div class="glyph emoji">${it.emoji}</div><div class="name">${it.name}</div>`;
+  else if (cat.type === 'animal') el.innerHTML = `<img class="photo" src="images/${cat.id}/${slug(it.name)}.jpg" data-e="${it.emoji}" alt="${it.name}" onerror="useEmoji(this)"><div class="name">${it.name}</div>`;
   else if (cat.type === 'num') el.innerHTML = `<div class="num" style="display:contents"><div class="glyph">${it}</div><div class="dots">${'<i></i>'.repeat(it)}</div></div>`;
   else if (cat.type === 'color') el.innerHTML = `<div class="glyph" style="font-size:0"><div class="sq" style="background:${it.hex}"></div></div><div class="name">${it.name}</div>`;
   else el.innerHTML = `<div class="glyph" style="font-size:0"><svg viewBox="0 0 100 100" fill="currentColor">${SHAPES[it]}</svg></div><div class="name">${it}</div>`;
   el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
   $('barFill').style.width = ((idx + 1) / deck.length * 100) + '%';
-  speak(typeof it === 'object' ? it.name : String(it));
+  if (cat.type !== 'match') speak(typeof it === 'object' ? it.name : String(it));
 }
+// Photos live in images/<category id>/<name>.jpg ; if a photo is missing, the emoji is shown instead
+const slug = s => s.toLowerCase().replace(/ /g, '-');
+function useEmoji(img){ const d = document.createElement('div'); d.className = 'glyph emoji'; d.textContent = img.dataset.e; img.replaceWith(d); }
 function speak(t){
   if (!opts.sound || !('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
@@ -84,7 +140,7 @@ function speak(t){
 }
 function next(){ if (idx < deck.length - 1) { idx++; render(); } else finish(); }
 function prev(){ if (idx > 0) { idx--; render(); } }
-function startTimer(){ stopTimer(); if (opts.auto) timer = setInterval(next, 2000); }
+function startTimer(){ stopTimer(); if (opts.auto && cat.type !== 'match') timer = setInterval(next, 2000); }
 function stopTimer(){ clearInterval(timer); timer = null; }
 function goHome(){ stopTimer(); speechSynthesis && speechSynthesis.cancel(); show('home'); }
 function finish(){ stopTimer(); show('done'); confetti(); speak('Great job!'); }
@@ -95,7 +151,7 @@ $('homeBtn').onclick = e => { e.stopPropagation(); goHome(); };
 $('doneHome').onclick = goHome;
 $('again').onclick = () => start(cat);
 document.addEventListener('keydown', e => {
-  if ($('player').classList.contains('hidden')) return;
+  if ($('player').classList.contains('hidden') || cat.type === 'match') return;
   if (e.key === 'ArrowRight' || e.key === ' ') next();
   if (e.key === 'ArrowLeft') prev();
 });
@@ -103,7 +159,7 @@ document.addEventListener('keydown', e => {
 let sx = null;
 $('player').addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive:true});
 $('player').addEventListener('touchend', e => {
-  if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
+  if (sx === null || cat.type === 'match') { sx = null; return; } const dx = e.changedTouches[0].clientX - sx; sx = null;
   if (Math.abs(dx) > 60) { dx < 0 ? next() : prev(); e.preventDefault(); startTimer(); }
 });
 
