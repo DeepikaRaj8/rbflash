@@ -23,6 +23,7 @@ const ANIMALS = [
 ].map(([name, emoji]) => ({name, emoji}));
 const CATEGORIES = [
   {id:'caps',   title:'Capital Letters', icon:'A', type:'text',  items:A('A','Z')},
+  {id:'tamil-uyir', title:'Tamil Uyir (உயிர்)', icon:'அ', type:'text', cls:'tamil', lang:'ta-IN', items:['அ','ஆ','இ','ஈ','உ','ஊ','எ','ஏ','ஐ','ஒ','ஓ','ஔ']},
   {id:'small',  title:'Small Letters',   icon:'a', type:'text',  items:A('a','z')},
   {id:'numbers',title:'Numbers',         icon:'7', type:'num',   items:Array.from({length:20},(_, i)=>i+1)},
   {id:'shapes', title:'Shapes',          icon:'\u25B2', type:'shape', items:Object.keys(SHAPES)},
@@ -66,7 +67,7 @@ function render(){
   const bg = cat.type === 'color' ? '#D9D9D9' : COLORS[idx % COLORS.length];
   el.style.background = bg;
   $('player').style.background = bg;
-  if (cat.type === 'text') el.innerHTML = `<div class="glyph">${it}</div>`;
+  if (cat.type === 'text') el.innerHTML = `<div class="glyph ${cat.cls || ''}">${it}</div>`;
   else if (cat.type === 'word') el.innerHTML = `<div class="glyph word">${it}</div>`;
   else if (cat.type === 'animal') el.innerHTML = `<div class="glyph emoji">${it.emoji}</div><div class="name">${it.name}</div>`;
   else if (cat.type === 'num') el.innerHTML = `<div class="num" style="display:contents"><div class="glyph">${it}</div><div class="dots">${'<i></i>'.repeat(it)}</div></div>`;
@@ -79,7 +80,7 @@ function render(){
 function speak(t){
   if (!opts.sound || !('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(t); u.rate = .85; u.lang = 'en-US'; speechSynthesis.speak(u);
+  const u = new SpeechSynthesisUtterance(t); u.rate = .85; u.lang = cat.lang || 'en-US'; speechSynthesis.speak(u);
 }
 function next(){ if (idx < deck.length - 1) { idx++; render(); } else finish(); }
 function prev(){ if (idx > 0) { idx--; render(); } }
