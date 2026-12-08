@@ -55,11 +55,11 @@ Put one **square** photo (about 800 x 800 px, JPG) for each card at the path sho
 - onion.jpg
 - garlic.jpg
 - chili-pepper.jpg
-- bell-pepper.jpg
+- pumpkin.jpg
 - mushroom.jpg
 - lettuce.jpg
 - sweet-potato.jpg
-- beans.jpg
+- peanut.jpg
 
 ## images/vehicles/
 
