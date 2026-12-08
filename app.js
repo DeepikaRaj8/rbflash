@@ -40,6 +40,17 @@ const TA = (list, names) => list.map((x, i) => ({...x, en: x.name, name: names[i
 const FRUITS_TA = TA(FRUITS, ['ஆப்பிள்','வாழைப்பழம்','ஆரஞ்சு','திராட்சை','ஸ்ட்ராபெர்ரி','தர்பூசணி','மாம்பழம்','அன்னாசி','செர்ரி','பீச்','பேரிக்காய்','எலுமிச்சை','தேங்காய்','கிவி','முலாம்பழம்']);
 const VEG_TA = TA(VEGETABLES, ['கேரட்','தக்காளி','உருளைக்கிழங்கு','சோளம்','ப்ரோக்கோலி','வெள்ளரிக்காய்','கத்திரிக்காய்','வெங்காயம்','பூண்டு','மிளகாய்','குடமிளகாய்','காளான்','சாலட் கீரை','சர்க்கரைவள்ளிக்கிழங்கு','பீன்ஸ்']);
 const VEHICLES_TA = TA(VEHICLES, ['மகிழுந்து','பேருந்து','சரக்குந்து','தொடர்வண்டி','வானூர்தி','உலங்கு வானூர்தி','மிதிவண்டி','உந்துருளி','படகு','கப்பல்','அவசர ஊர்தி','தீயணைப்பு வண்டி','காவல் ஊர்தி','வாடகை மகிழுந்து','உழவு இயந்திரம்','விண்கலம்','இருசக்கர வாகனம்','தானி','சிற்றுந்து','சுரங்கத் தொடர்வண்டி']);
+const PLANETS = [
+  {name:'Mercury', c:['#d9d5d0','#8a847d'], r:2.4},
+  {name:'Venus',   c:['#f8dfa8','#c8924a'], r:3.6},
+  {name:'Earth',   c:['#7cc4ff','#1d5fbf'], r:3.8},
+  {name:'Mars',    c:['#ff9a76','#a8381a'], r:3},
+  {name:'Jupiter', c:['#f3d6b0','#b78358'], r:8},
+  {name:'Saturn',  c:['#f7e6b5','#c9a55a'], r:7},
+  {name:'Uranus',  c:['#c6f6f2','#5cc0c4'], r:5},
+  {name:'Neptune', c:['#7f9bff','#2b3bb8'], r:5}
+];
+const PLANET_DY = [-22, 24, -28, 28, -30, 26, -24, 20]; // how far above/below the middle line each planet sits
 const CATEGORIES = [
   {id:'caps',   title:'Capital Letters', icon:'A', type:'text',  items:A('A','Z')},
   {id:'tamil-uyir', title:'Tamil Uyir (உயிர்)', icon:'அ', type:'text', cls:'tamil', lang:'ta-IN', items:['அ','ஆ','இ','ஈ','உ','ஊ','எ','ஏ','ஐ','ஒ','ஓ','ஔ']},
@@ -58,6 +69,7 @@ const CATEGORIES = [
   {id:'fruits-ta', imgDir:'fruits', title:'Fruits in Tamil (பழங்கள்)', icon:'🍎', type:'animal', cls:'tamil', lang:'ta-IN', items:FRUITS_TA},
   {id:'veggies-ta', imgDir:'veggies', title:'Vegetables in Tamil (காய்கறிகள்)', icon:'🥕', type:'animal', cls:'tamil', lang:'ta-IN', items:VEG_TA},
   {id:'vehicles-ta', imgDir:'vehicles', title:'Vehicles in Tamil (வாகனங்கள்)', icon:'🚗', type:'animal', cls:'tamil', lang:'ta-IN', items:VEHICLES_TA},
+  {id:'solar', title:'Solar System', icon:'🪐', type:'solar', items:PLANETS},
   {id:'colors', title:'Colors',          icon:'\u25A0', type:'color', items:COLOR_CARDS}
 ];
 const COLORS = ['#FFD6A5','#FFADAD','#FDFFB6','#CAFFBF','#9BF6FF','#A0C4FF','#BDB2FF','#FFC6FF'];
@@ -85,6 +97,33 @@ CATEGORIES.forEach((c, i) => {
 });
 
 // ---- Player ----
+// Solar system: half sun at the left edge, planets on arcs around it; the current planet is drawn big with its name
+function planetBody(p, R, i){
+  const clip = `clip-path="url(#c${i})"`;
+  let s = `<circle r="${R}" fill="url(#g${i})"/>`;
+  if (p.name === 'Earth') s += `<g ${clip}><ellipse cx="${-.3*R}" cy="${-.15*R}" rx="${.35*R}" ry="${.25*R}" fill="#4caf50"/><ellipse cx="${.35*R}" cy="${.3*R}" rx="${.28*R}" ry="${.2*R}" fill="#4caf50"/><ellipse cx="${.1*R}" cy="${-.7*R}" rx="${.25*R}" ry="${.12*R}" fill="#fff" opacity=".8"/></g>`;
+  if (p.name === 'Jupiter') s += `<g ${clip}>${[-.5,-.15,.25,.6].map(y => `<rect x="${-R}" y="${y*R}" width="${2*R}" height="${.14*R}" fill="#9a5f3a" opacity=".45"/>`).join('')}<ellipse cx="${.3*R}" cy="${.4*R}" rx="${.22*R}" ry="${.12*R}" fill="#c0542f" opacity=".8"/></g>`;
+  if (p.name === 'Saturn') {
+    const ring = `stroke="#d8bf86" stroke-width="${.22*R}" fill="none" transform="rotate(-18)"`;
+    s = `<ellipse rx="${1.7*R}" ry="${.5*R}" ${ring}/>` + s + `<path d="M${-1.7*R} 0 A${1.7*R} ${.5*R} 0 0 0 ${1.7*R} 0" ${ring}/>`;
+  }
+  return s;
+}
+function solarSVG(cur){
+  const W = Math.max(120, 100 * innerWidth / innerHeight), x0 = 46, x1 = W - 30;
+  let defs = '', orbits = '', bodies = '', label = '', stars = '', top = '';
+  for (let k = 0; k < 60; k++) stars += `<circle cx="${(k * 37.7) % W}" cy="${(k * 53.3) % 100}" r="${.2 + ((k * 7) % 5) * .08}" fill="#fff" opacity=".7"/>`;
+  PLANETS.forEach((p, i) => {
+    const on = p.name === cur.name, R = on ? 14 : p.r;
+    const x = x0 + i * (x1 - x0) / 7, dy = PLANET_DY[i], y = 50 + dy, rr = Math.hypot(x, dy);
+    defs += `<radialGradient id="g${i}" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="${p.c[0]}"/><stop offset="1" stop-color="${p.c[1]}"/></radialGradient><clipPath id="c${i}"><circle r="${R}"/></clipPath>`;
+    orbits += `<path d="M0 ${50 - rr} A${rr} ${rr} 0 0 1 0 ${50 + rr}" fill="none" stroke="#fff" stroke-opacity="${on ? .5 : .22}" stroke-width=".3"/>`;
+    const g = `<g transform="translate(${x} ${y})"><g class="${on ? 'big' : ''}">${planetBody(p, R, i)}</g></g>`;
+    if (on) top = g; else bodies += g;
+    if (on) label = `<text x="${x}" y="${dy < 0 ? y + R + 9 : y - R - 3}">${p.name}</text>`;
+  });
+  return `<svg class="solar" viewBox="0 0 ${W} 100" preserveAspectRatio="xMinYMid meet" role="img" aria-label="${cur.name}"><defs>${defs}<radialGradient id="sun"><stop offset="0" stop-color="#fff3a6"/><stop offset="1" stop-color="#ff9f1c"/></radialGradient><clipPath id="vp"><rect width="${W}" height="100"/></clipPath></defs><g clip-path="url(#vp)">${stars}${orbits}<circle cx="0" cy="50" r="31" fill="#ffb703" opacity=".18"/><circle cx="0" cy="50" r="24" fill="url(#sun)"/>${bodies}${top}${label}</g></svg>`;
+}
 const shuffled = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
 // Shadow match: 10 cards, 2 animals each, every animal used once per game
 const makePairs = () => { const a = shuffled(ANIMALS); return Array.from({length: 10}, (_, i) => [a[2 * i], a[2 * i + 1]]); };
@@ -122,14 +161,16 @@ function start(c){
   deck = c.type === 'match' ? makePairs() : [...c.items];
   if (opts.shuffle && c.type !== 'match') deck = shuffled(deck);
   $('player').classList.toggle('match', c.type === 'match');
+  $('player').classList.toggle('space', c.type === 'solar');
   show('player'); render(); startTimer();
 }
-function render(){
+function render(quiet){
   const it = deck[idx], el = $('card');
-  const bg = cat.type === 'color' ? '#D9D9D9' : COLORS[idx % COLORS.length];
+  const bg = cat.type === 'color' ? '#D9D9D9' : cat.type === 'solar' ? '#10133a' : COLORS[idx % COLORS.length];
   el.style.background = bg;
   $('player').style.background = bg;
   if (cat.type === 'match') buildMatch(el, it);
+  else if (cat.type === 'solar') el.innerHTML = solarSVG(it);
   else if (cat.type === 'text') el.innerHTML = `<div class="glyph ${cat.cls || ''}">${it}</div>`;
   else if (cat.type === 'word') el.innerHTML = `<div class="glyph word ${cat.cls || ''}">${it}</div>`;
   else if (cat.type === 'animal') el.innerHTML = `<div class="pic"><img class="photo" src="images/${cat.imgDir || cat.id}/${slug(it.en || it.name)}.jpg" data-e="${it.emoji}" alt="${it.name}" onerror="useEmoji(this)"></div><div class="name ${cat.cls || ''}">${it.name}</div>`;
@@ -138,7 +179,7 @@ function render(){
   else el.innerHTML = `<div class="glyph" style="font-size:0"><svg viewBox="0 0 100 100" fill="currentColor">${SHAPES[it]}</svg></div><div class="name">${it}</div>`;
   el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
   $('barFill').style.width = ((idx + 1) / deck.length * 100) + '%';
-  if (cat.type !== 'match') speak(typeof it === 'object' ? it.name : String(it));
+  if (!quiet && cat.type !== 'match') speak(typeof it === 'object' ? it.name : String(it));
 }
 // Photos live in images/<category id>/<name>.jpg ; if a photo is missing, the emoji is shown instead
 const slug = s => s.toLowerCase().replace(/ /g, '-');
@@ -191,3 +232,5 @@ function confetti(){
     if (t < end) requestAnimationFrame(frame); else ctx.clearRect(0, 0, cv.width, cv.height);
   })(performance.now());
 }
+
+addEventListener('resize', () => { if (cat && cat.type === 'solar' && !$('player').classList.contains('hidden')) render(true); });
