@@ -79,3 +79,39 @@ h1{font-size:clamp(2.2rem,6vw,4rem);margin:8px 0 20px;font-weight:700}
 .opp .emo{font-size:min(22vh,24vw)}
 .oname{font-family:'Andika','Century Gothic',sans-serif;font-size:min(8vh,8vw);font-weight:400;color:#2B2B3A}
 .vs{font-size:min(8vh,8vw);color:#2B2B3A}
+
+/* Dot cards, memory, tracing, countdown */
+#player.noz .zone{display:none}
+#ready{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);color:#fff;font-size:40vmin;font-weight:700}
+#card svg.dotcard{width:min(62vh,88vw);height:min(62vh,88vw);border-radius:5vmin;box-shadow:0 1vmin 0 rgba(0,0,0,.15)}
+.mgrid{display:grid;gap:12px;justify-content:center}
+.mc{width:var(--s);height:var(--s);border:0;border-radius:14%;background:#7048E8;color:#fff;font:700 calc(var(--s)*.5)/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 .8vmin 0 rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;padding:0}
+.mc .mf{display:none;font-size:calc(var(--s)*.6)}
+.mc.up,.mc.done{background:#fff}
+.mc.up .mf,.mc.done .mf{display:inline}
+.mc.up .mb,.mc.done .mb{display:none}
+.mc.done{outline:.8vmin solid #2F9E44}
+.tpanel{position:relative;width:min(62vh,88vw);height:min(62vh,88vw);background:#fff;border-radius:5vmin;box-shadow:0 1vmin 0 rgba(0,0,0,.15)}
+.tg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Andika','Century Gothic',sans-serif;font-size:min(52vh,74vw);line-height:1;color:#d5d5df}
+.tg.tamil{font-family:'Noto Sans Tamil','Latha','Nirmala UI',sans-serif;font-size:min(44vh,62vw)}
+.tpanel canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:5vmin}
+.tbtns{display:flex;gap:2vmin;position:relative;z-index:6}
+.tbtns button{font:700 min(4.5vh,5vw) inherit;font-family:inherit;padding:1.5vh 4vmin;border:0;border-radius:999px;background:#fff;color:#2B2B3A;box-shadow:0 .6vmin 0 rgba(0,0,0,.15);cursor:pointer}
+
+/* tracing: keep tall/low letters (g j p q, Tamil) inside the box */
+.tg{font-size:min(40vh,56vw);line-height:1.5}
+.tg.tamil{font-size:min(32vh,46vw);line-height:1.8}
+/* odd one out, count & tap, flash & hide */
+.ogrid{display:grid;grid-template-columns:repeat(2,min(34vh,42vw));gap:3vmin}
+.oc{width:min(34vh,42vw);height:min(34vh,42vw);border:0;border-radius:5vmin;background:#fff;box-shadow:0 1vmin 0 rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.oc .emo{font-size:min(22vh,30vw)}
+.oc.ok{outline:1vmin solid #2F9E44;animation:pop .3s}
+.oc.no,.cb.no{animation:wig .35s}
+.frow{display:flex;gap:3vmin}
+.frow .oc{width:min(28vh,28vw);height:min(28vh,28vw)}
+.frow .oc .emo{font-size:min(19vh,19vw)}
+.emo.big{font-size:min(50vh,70vw)}
+.cobj{display:flex;flex-wrap:wrap;justify-content:center;gap:1vmin;max-width:86vw;line-height:1.1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.crow{display:flex;gap:3vmin}
+.cb{width:min(20vh,24vw);height:min(20vh,24vw);border:0;border-radius:5vmin;background:#fff;font:400 min(12vh,15vw)/1 'Andika','Century Gothic',sans-serif;color:#2B2B3A;box-shadow:0 1vmin 0 rgba(0,0,0,.15);cursor:pointer}
+.cb.ok{background:#CAFFBF;outline:1vmin solid #2F9E44}

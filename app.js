@@ -40,6 +40,8 @@ const TA = (list, names) => list.map((x, i) => ({...x, en: x.name, name: names[i
 const FRUITS_TA = TA(FRUITS, ['ஆப்பிள்','வாழைப்பழம்','ஆரஞ்சு','திராட்சை','ஸ்ட்ராபெர்ரி','தர்பூசணி','மாம்பழம்','அன்னாசி','செர்ரி','பீச்','பேரிக்காய்','எலுமிச்சை','தேங்காய்','கிவி','முலாம்பழம்']);
 const VEG_TA = TA(VEGETABLES, ['கேரட்','தக்காளி','உருளைக்கிழங்கு','சோளம்','ப்ரோக்கோலி','வெள்ளரிக்காய்','கத்திரிக்காய்','வெங்காயம்','பூண்டு','மிளகாய்','பூசணிக்காய்','காளான்','சாலட் கீரை','சர்க்கரைவள்ளிக்கிழங்கு','வேர்க்கடலை']);
 const VEHICLES_TA = TA(VEHICLES, ['மகிழுந்து','பேருந்து','சரக்குந்து','தொடர்வண்டி','வானூர்தி','உலங்கு வானூர்தி','மிதிவண்டி','உந்துருளி','படகு','கப்பல்','அவசர ஊர்தி','தீயணைப்பு வண்டி','காவல் ஊர்தி','வாடகை மகிழுந்து','உழவு இயந்திரம்','விண்கலம்','இருசக்கர வாகனம்','தானி','சிற்றுந்து','சுரங்கத் தொடர்வண்டி']);
+const OCCUPATIONS = E([['Doctor','👨‍⚕️'],['Nurse','👩‍⚕️'],['Dentist','🧑‍⚕️🦷'],['Teacher','🧑‍🏫'],['Police Officer','👮'],['Firefighter','🧑‍🚒'],['Farmer','🧑‍🌾'],['Chef','🧑‍🍳'],['Pilot','🧑‍✈️'],['Bus Driver','🧑🚌'],['Mechanic','🧑‍🔧'],['Carpenter','👷🔨'],['Tailor','🧑🧵'],['Scientist','🧑‍🔬'],['Artist','🧑‍🎨'],['Singer','🧑‍🎤'],['Astronaut','🧑‍🚀'],['Postman','🧑📮'],['Fisherman','🧑🎣'],['Shopkeeper','🧑🏪']]);
+const OCCUPATIONS_TA = TA(OCCUPATIONS, ['மருத்துவர்','செவிலியர்','பல் மருத்துவர்','ஆசிரியர்','காவலர்','தீயணைப்பு வீரர்','விவசாயி','சமையல்காரர்','விமானி','பேருந்து ஓட்டுநர்','மெக்கானிக்','தச்சர்','தையல்காரர்','விஞ்ஞானி','ஓவியர்','பாடகர்','விண்வெளி வீரர்','தபால்காரர்','மீனவர்','கடைக்காரர்']);
 const PLANETS = [
   {name:'Mercury', c:['#d9d5d0','#8a847d'], r:2.4},
   {name:'Venus',   c:['#f8dfa8','#c8924a'], r:3.6},
@@ -59,6 +61,11 @@ const OPPOSITES = [
   ['Wet','💧','Dry','🏜️'],['Heavy','🏋️','Light','🎈'],['Hard','🧱','Soft','🧸'],['Old','👵','Young','👶'],
   ['Awake','😃','Asleep','😴'],['Sweet','🍬','Sour','🍋']
 ];
+const BODY = E([['Eye','👁️'],['Ear','👂'],['Nose','👃'],['Mouth','👄'],['Tongue','👅'],['Tooth','🦷'],['Hand','✋'],['Arm','💪'],['Leg','🦵'],['Foot','🦶'],['Brain','🧠'],['Bone','🦴'],['Heart','❤️']]);
+const FAMILY = E([['Mother','👩'],['Father','👨'],['Brother','👦'],['Sister','👧'],['Grandmother','👵'],['Grandfather','👴'],['Baby','👶'],['Family','👨‍👩‍👧‍👦']]);
+const FEELINGS = E([['Happy','😊'],['Sad','😢'],['Angry','😠'],['Scared','😨'],['Surprised','😲'],['Sleepy','😴'],['Excited','🤩'],['Laughing','😂'],['Crying','😭'],['Sick','🤒'],['Loved','🥰'],['Silly','🤪']]);
+const BIRDS = E([['Parrot','🦜'],['Peacock','🦚'],['Owl','🦉'],['Eagle','🦅'],['Penguin','🐧'],['Swan','🦢'],['Flamingo','🦩'],['Sparrow','🐦'],['Rooster','🐓'],['Turkey','🦃'],['Dove','🕊️']]);
+const INSECTS = E([['Butterfly','🦋'],['Bee','🐝'],['Ant','🐜'],['Ladybug','🐞'],['Caterpillar','🐛'],['Spider','🕷️'],['Snail','🐌'],['Cricket','🦗'],['Mosquito','🦟'],['Scorpion','🦂']]);
 const CATEGORIES = [
   {id:'caps',   title:'Capital Letters', icon:'A', type:'text',  items:A('A','Z')},
   {id:'tamil-uyir', title:'Tamil Uyir (உயிர்)', icon:'அ', type:'text', cls:'tamil', lang:'ta-IN', items:['அ','ஆ','இ','ஈ','உ','ஊ','எ','ஏ','ஐ','ஒ','ஓ','ஔ']},
@@ -72,20 +79,36 @@ const CATEGORIES = [
   {id:'fruits', title:'Fruits',           icon:'🍎', type:'animal', items:FRUITS},
   {id:'veggies',title:'Vegetables',       icon:'🥕', type:'animal', items:VEGETABLES},
   {id:'vehicles',title:'Vehicles',        icon:'🚗', type:'animal', items:VEHICLES},
+  {id:'occupations', title:'Occupations', icon:'🧑‍🏫', type:'animal', items:OCCUPATIONS},
   {id:'tamil-months', title:'Tamil Months (தமிழ் மாதம்)', icon:'தை', type:'word', cls:'tamil', lang:'ta-IN', items:['சித்திரை','வைகாசி','ஆனி','ஆடி','ஆவணி','புரட்டாசி','ஐப்பசி','கார்த்திகை','மார்கழி','தை','மாசி','பங்குனி']},
   {id:'days-ta', title:'Days in Tamil (கிழமைகள்)', icon:'திங்', type:'word', cls:'tamil', lang:'ta-IN', items:['திங்கள்','செவ்வாய்','புதன்','வியாழன்','வெள்ளி','சனி','ஞாயிறு']},
   {id:'fruits-ta', imgDir:'fruits', title:'Fruits in Tamil (பழங்கள்)', icon:'🍎', type:'animal', cls:'tamil', lang:'ta-IN', items:FRUITS_TA},
   {id:'veggies-ta', imgDir:'veggies', title:'Vegetables in Tamil (காய்கறிகள்)', icon:'🥕', type:'animal', cls:'tamil', lang:'ta-IN', items:VEG_TA},
   {id:'vehicles-ta', imgDir:'vehicles', title:'Vehicles in Tamil (வாகனங்கள்)', icon:'🚗', type:'animal', cls:'tamil', lang:'ta-IN', items:VEHICLES_TA},
+  {id:'occupations-ta', imgDir:'occupations', title:'Occupations in Tamil (தொழில்கள்)', icon:'🧑‍🏫', type:'animal', cls:'tamil', lang:'ta-IN', items:OCCUPATIONS_TA},
   {id:'solar', title:'Solar System', icon:'🪐', type:'solar', items:PLANETS},
   {id:'opposites', title:'Opposites', icon:'☀️🌙', type:'opp', items:OPPOSITES},
+  {id:'dots', title:'Dot Cards', icon:'🔴', type:'dots', items:Array.from({length:100}, (_, i) => i + 1)},
+  {id:'memory', title:'Memory Game', icon:'🃏', type:'memory', items:[2,3,4,5,6]},
+  {id:'trace-caps', title:'Trace ABC', icon:'✏️', type:'trace', items:A('A','Z')},
+  {id:'trace-small', title:'Trace abc', icon:'✏️', type:'trace', items:A('a','z')},
+  {id:'trace-num', title:'Trace 123', icon:'✏️', type:'trace', items:Array.from({length:10}, (_, i) => String(i + 1))},
+  {id:'trace-tamil', title:'Trace Tamil (உயிர்)', icon:'✏️', type:'trace', cls:'tamil', lang:'ta-IN', items:['அ','ஆ','இ','ஈ','உ','ஊ','எ','ஏ','ஐ','ஒ','ஓ','ஔ']},
+  {id:'body', title:'Body Parts', icon:'✋', type:'animal', items:BODY},
+  {id:'family', title:'Family', icon:'👨‍👩‍👧', type:'animal', items:FAMILY},
+  {id:'feelings', title:'Feelings', icon:'😊', type:'animal', items:FEELINGS},
+  {id:'birds', title:'Birds', icon:'🦜', type:'animal', items:BIRDS},
+  {id:'insects', title:'Insects & Bugs', icon:'🐝', type:'animal', items:INSECTS},
+  {id:'odd', title:'Odd One Out', icon:'🧐', type:'odd', make:makeOdd, items:[]},
+  {id:'count', title:'Count & Tap', icon:'🔢', type:'count', make:makeCount, items:[]},
+  {id:'flash', title:'Flash & Hide', icon:'👀', type:'flash', make:makeFlash, items:[]},
   {id:'colors', title:'Colors',          icon:'\u25A0', type:'color', items:COLOR_CARDS}
 ];
 const COLORS = ['#FFD6A5','#FFADAD','#FDFFB6','#CAFFBF','#9BF6FF','#A0C4FF','#BDB2FF','#FFC6FF'];
 
 // ---- State ----
 const $ = id => document.getElementById(id);
-const opts = {sound:true, shuffle:false, auto:false};
+const opts = {sound:true, shuffle:false, auto:false, speed:2};
 try { Object.assign(opts, JSON.parse(localStorage.getItem('fc-opts')) || {}); } catch (e) {}
 let cat, deck = [], idx = 0, timer = null;
 
@@ -105,6 +128,9 @@ CATEGORIES.forEach((c, i) => {
   b.onclick = () => { opts[k] = !opts[k]; b.setAttribute('aria-pressed', opts[k]); saveOpts(); };
 });
 
+const spd = $('optSpeed'), SPEEDS = [.5, 1, 2, 3];
+const showSpd = () => { spd.textContent = 'Speed: ' + opts.speed + 's'; };
+showSpd(); spd.onclick = () => { opts.speed = SPEEDS[(SPEEDS.indexOf(opts.speed) + 1) % SPEEDS.length]; showSpd(); saveOpts(); };
 // ---- Player ----
 // Solar system: half sun at the left edge, planets on arcs around it; the current planet is drawn big with its name
 function planetBody(p, R, i){
@@ -132,6 +158,103 @@ function solarSVG(cur){
     if (on) label = `<text x="${x}" y="${dy < 0 ? y + R + 9 : y - R - 3}">${p.name}</text>`;
   });
   return `<svg class="solar" viewBox="0 0 ${W} 100" preserveAspectRatio="xMinYMid meet" role="img" aria-label="${cur.name}"><defs>${defs}<radialGradient id="sun"><stop offset="0" stop-color="#fff3a6"/><stop offset="1" stop-color="#ff9f1c"/></radialGradient><clipPath id="vp"><rect width="${W}" height="100"/></clipPath></defs><g clip-path="url(#vp)">${stars}${orbits}<circle cx="0" cy="50" r="31" fill="#ffb703" opacity=".18"/><circle cx="0" cy="50" r="24" fill="url(#sun)"/>${bodies}${top}${label}</g></svg>`;
+}
+const FIXED = ['match', 'memory', 'odd', 'count', 'flash'], NOZONE = [...FIXED, 'trace'], SILENT = FIXED;
+function winNext(ms){ const token = deck, at = idx; setTimeout(() => { if (deck === token && idx === at && !$('player').classList.contains('hidden')) next(); }, ms || 1200); }
+const wrong = b => { b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400); };
+// Odd one out: 3 from one group + 1 from another
+function makeOdd(){
+  const grp = [ANIMALS.filter(x => !['Butterfly','Duck','Chicken'].includes(x.name)), FRUITS, VEGETABLES.filter(x => x.name !== 'Tomato'), VEHICLES, BIRDS, INSECTS];
+  return Array.from({length: 10}, () => { const [a, b] = shuffled(grp); return shuffled([...shuffled(a).slice(0, 3).map(x => ({...x, odd: false})), {...shuffled(b)[0], odd: true}]); });
+}
+function buildOdd(el, items){
+  el.innerHTML = `<div class="ogrid">${items.map(a => `<button class="oc"><div class="emo">${a.emoji}</div></button>`).join('')}</div>`;
+  let done = false;
+  el.querySelectorAll('.oc').forEach((b, i) => b.onclick = () => {
+    if (done) return; speak(items[i].name);
+    if (items[i].odd) { done = true; b.classList.add('ok'); winNext(1500); } else wrong(b);
+  });
+}
+// Count and tap
+function makeCount(){
+  const pool = [...FRUITS, ...ANIMALS], all = [1,2,3,4,5,6,7,8,9,10];
+  return shuffled(all).map(n => ({n, e: shuffled(pool)[0].emoji, opts: shuffled([n, ...shuffled(all.filter(x => x !== n)).slice(0, 2)])}));
+}
+function buildCount(el, r){
+  const sz = r.n <= 3 ? 'min(20vh,24vw)' : r.n <= 6 ? 'min(15vh,18vw)' : 'min(11vh,14vw)';
+  el.innerHTML = `<div class="cobj" style="font-size:${sz}">${`<span>${r.e}</span>`.repeat(r.n)}</div><div class="crow">${r.opts.map(o => `<button class="cb">${o}</button>`).join('')}</div>`;
+  let done = false;
+  el.querySelectorAll('.cb').forEach((b, i) => b.onclick = () => {
+    if (done) return;
+    if (r.opts[i] === r.n) { done = true; b.classList.add('ok'); speak(String(r.n)); winNext(1400); } else wrong(b);
+  });
+}
+// Flash and hide: see a picture for 2 seconds, then pick it from 3
+function makeFlash(){
+  const pool = [...ANIMALS, ...FRUITS, ...VEHICLES, ...BIRDS];
+  return Array.from({length: 10}, () => { const [t, a, b] = shuffled(pool); return {t, opts: shuffled([t, a, b])}; });
+}
+function buildFlash(el, r){
+  el.innerHTML = `<div class="emo big">${r.t.emoji}</div><div class="name">Look!</div>`; speak('Look!');
+  const token = deck, at = idx;
+  setTimeout(() => {
+    if (deck !== token || idx !== at || $('player').classList.contains('hidden')) return;
+    el.innerHTML = `<div class="name">What was it?</div><div class="frow">${r.opts.map(a => `<button class="oc"><div class="emo">${a.emoji}</div></button>`).join('')}</div>`;
+    speak('What was it?'); let done = false;
+    el.querySelectorAll('.oc').forEach((b, i) => b.onclick = () => {
+      if (done) return;
+      if (r.opts[i] === r.t) { done = true; b.classList.add('ok'); speak(r.t.name); winNext(1500); } else wrong(b);
+    });
+  }, 2000);
+}
+let cd = null;
+function stopCountdown(){ clearInterval(cd); cd = null; $('ready').classList.add('hidden'); }
+function countdown(){
+  let n = 3; const r = $('ready'); r.textContent = n; r.classList.remove('hidden');
+  cd = setInterval(() => { if (--n === 0) { stopCountdown(); startTimer(); } else r.textContent = n; }, 800);
+}
+// Dot cards: n red dots in random places, to see the amount instead of counting
+function dotsHTML(n){
+  let r = n <= 10 ? 9 : n <= 30 ? 6 : n <= 60 ? 4.2 : 3.1, pts = [];
+  for (let tries = 0; pts.length < n; ) {
+    const x = r + 1 + Math.random() * (98 - 2 * r), y = r + 1 + Math.random() * (98 - 2 * r);
+    if (pts.every(p => Math.hypot(p[0] - x, p[1] - y) > 2 * r + .8)) pts.push([x, y]);
+    else if (++tries > 3000) { r *= .94; pts = []; tries = 0; }
+  }
+  return `<svg class="dotcard" viewBox="0 0 100 100"><rect width="100" height="100" rx="6" fill="#fff"/>${pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="#E03131"/>`).join('')}</svg><div class="name">${n}</div>`;
+}
+// Memory game: each round has more pairs
+function buildMemory(el, pairs){
+  const set = shuffled(ANIMALS).slice(0, pairs), cards = shuffled([...set, ...set]), total = cards.length;
+  const cols = Math.min(total, Math.max(2, Math.round(Math.sqrt(total * innerWidth / innerHeight)))), rows = Math.ceil(total / cols);
+  const s = Math.min(innerHeight * .74 / rows, innerWidth * .9 / cols) - 12;
+  el.innerHTML = `<div class="mgrid" style="--s:${s}px;grid-template-columns:repeat(${cols},${s}px)">${cards.map(a => `<button class="mc" data-k="${a.name}"><span class="mf">${a.emoji}</span><b class="mb">?</b></button>`).join('')}</div>`;
+  let open = [], left = pairs, lock = false; const token = deck, at = idx;
+  el.querySelectorAll('.mc').forEach(b => b.onclick = () => {
+    if (lock || b.classList.contains('up') || b.classList.contains('done')) return;
+    b.classList.add('up'); speak(b.dataset.k); open.push(b);
+    if (open.length < 2) return;
+    const [p, q] = open; open = [];
+    if (p.dataset.k === q.dataset.k) {
+      p.classList.replace('up', 'done'); q.classList.replace('up', 'done');
+      if (--left === 0) setTimeout(() => { if (deck === token && idx === at && !$('player').classList.contains('hidden')) next(); }, 1300);
+    } else { lock = true; setTimeout(() => { p.classList.remove('up'); q.classList.remove('up'); lock = false; }, 900); }
+  });
+}
+// Tracing: faint guide letter with a finger-drawing canvas on top
+function buildTrace(el, ch){
+  el.innerHTML = `<div class="tpanel"><div class="tg ${cat.cls || ''}">${ch}</div><canvas></canvas></div><div class="tbtns"><button id="tPrev">\u25C0</button><button id="tClear">Clear</button><button id="tNext">\u25B6</button></div>`;
+  const cv = el.querySelector('canvas'), w = cv.parentNode.clientWidth, h = cv.parentNode.clientHeight, dpr = devicePixelRatio || 1;
+  cv.width = w * dpr; cv.height = h * dpr;
+  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.lineCap = g.lineJoin = 'round'; g.lineWidth = w * .06;
+  g.strokeStyle = ['#E8590C','#1C7ED6','#2F9E44','#D6336C','#7048E8'][idx % 5];
+  let on = false, lx, ly;
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.onpointerdown = e => { on = true; cv.setPointerCapture(e.pointerId); [lx, ly] = pos(e); g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx + .1, ly); g.stroke(); };
+  cv.onpointermove = e => { if (!on) return; const [x, y] = pos(e); g.beginPath(); g.moveTo(lx, ly); g.lineTo(x, y); g.stroke(); lx = x; ly = y; };
+  cv.onpointerup = cv.onpointercancel = () => { on = false; };
+  $('tClear').onclick = () => g.clearRect(0, 0, w, h);
+  $('tNext').onclick = next; $('tPrev').onclick = prev;
 }
 const shuffled = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
 // Shadow match: 10 cards, 2 animals each, every animal used once per game
@@ -167,11 +290,12 @@ function makeDraggable(d, onMatch){
 }
 function start(c){
   cat = c; idx = 0;
-  deck = c.type === 'match' ? makePairs() : [...c.items];
-  if (opts.shuffle && c.type !== 'match') deck = shuffled(deck);
+  deck = c.type === 'match' ? makePairs() : c.make ? c.make() : [...c.items];
+  if (opts.shuffle && !FIXED.includes(c.type)) deck = shuffled(deck);
   $('player').classList.toggle('match', c.type === 'match');
+  $('player').classList.toggle('noz', NOZONE.includes(c.type));
   $('player').classList.toggle('space', c.type === 'solar');
-  show('player'); render(); startTimer();
+  show('player'); render(); if (opts.auto && !NOZONE.includes(c.type)) countdown(); else startTimer();
 }
 function render(quiet){
   const it = deck[idx], el = $('card');
@@ -180,6 +304,12 @@ function render(quiet){
   $('player').style.background = bg;
   if (cat.type === 'opp') el.innerHTML = `<div class="orow"><div class="opp"><div class="emo">${it[1]}</div><div class="oname">${it[0]}</div></div><div class="vs">\u2194</div><div class="opp"><div class="emo">${it[3]}</div><div class="oname">${it[2]}</div></div></div>`;
   else if (cat.type === 'match') buildMatch(el, it);
+  else if (cat.type === 'dots') el.innerHTML = dotsHTML(it);
+  else if (cat.type === 'memory') buildMemory(el, it);
+  else if (cat.type === 'trace') buildTrace(el, it);
+  else if (cat.type === 'odd') buildOdd(el, it);
+  else if (cat.type === 'count') buildCount(el, it);
+  else if (cat.type === 'flash') buildFlash(el, it);
   else if (cat.type === 'solar') el.innerHTML = solarSVG(it);
   else if (cat.type === 'text') el.innerHTML = `<div class="glyph ${cat.cls || ''}">${it}</div>`;
   else if (cat.type === 'word') el.innerHTML = `<div class="glyph word ${cat.cls || ''}">${it}</div>`;
@@ -189,11 +319,13 @@ function render(quiet){
   else el.innerHTML = `<div class="glyph" style="font-size:0"><svg viewBox="0 0 100 100" fill="currentColor">${SHAPES[it]}</svg></div><div class="name">${it}</div>`;
   el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
   $('barFill').style.width = ((idx + 1) / deck.length * 100) + '%';
-  if (!quiet && cat.type !== 'match') speak(cat.type === 'opp' ? it[0] + ', ' + it[2] : typeof it === 'object' ? it.name : String(it));
+  if (!quiet && !SILENT.includes(cat.type)) speak(cat.type === 'opp' ? it[0] + ', ' + it[2] : typeof it === 'object' ? it.name : String(it));
 }
 // Photos live in images/<category id>/<name>.jpg ; if a photo is missing, the emoji is shown instead
 const slug = s => s.toLowerCase().replace(/ /g, '-');
-function useEmoji(img){ const d = document.createElement('div'); d.className = 'glyph emoji'; d.textContent = img.dataset.e; img.replaceWith(d); }
+function useEmoji(img){ const d = document.createElement('div'); d.className = 'glyph emoji'; d.textContent = img.dataset.e;
+  try { if ([...new Intl.Segmenter().segment(img.dataset.e)].length > 1) { d.style.fontSize = 'min(22vh,30vw)'; d.style.whiteSpace = 'nowrap'; } } catch (e) {}
+  img.replaceWith(d); }
 function speak(t){
   if (!opts.sound || !('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
@@ -201,9 +333,9 @@ function speak(t){
 }
 function next(){ if (idx < deck.length - 1) { idx++; render(); } else finish(); }
 function prev(){ if (idx > 0) { idx--; render(); } }
-function startTimer(){ stopTimer(); if (opts.auto && cat.type !== 'match') timer = setInterval(next, 2000); }
+function startTimer(){ stopTimer(); if (opts.auto && !NOZONE.includes(cat.type)) timer = setInterval(next, opts.speed * 1000); }
 function stopTimer(){ clearInterval(timer); timer = null; }
-function goHome(){ stopTimer(); speechSynthesis && speechSynthesis.cancel(); show('home'); }
+function goHome(){ stopTimer(); stopCountdown(); speechSynthesis && speechSynthesis.cancel(); show('home'); }
 function finish(){ stopTimer(); show('done'); confetti(); speak('Great job!'); }
 
 $('zr').onclick = () => { next(); startTimer(); };
@@ -212,7 +344,7 @@ $('homeBtn').onclick = e => { e.stopPropagation(); goHome(); };
 $('doneHome').onclick = goHome;
 $('again').onclick = () => start(cat);
 document.addEventListener('keydown', e => {
-  if ($('player').classList.contains('hidden') || cat.type === 'match') return;
+  if ($('player').classList.contains('hidden') || NOZONE.includes(cat.type)) return;
   if (e.key === 'ArrowRight' || e.key === ' ') next();
   if (e.key === 'ArrowLeft') prev();
 });
@@ -220,7 +352,7 @@ document.addEventListener('keydown', e => {
 let sx = null;
 $('player').addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive:true});
 $('player').addEventListener('touchend', e => {
-  if (sx === null || cat.type === 'match') { sx = null; return; } const dx = e.changedTouches[0].clientX - sx; sx = null;
+  if (sx === null || NOZONE.includes(cat.type)) { sx = null; return; } const dx = e.changedTouches[0].clientX - sx; sx = null;
   if (Math.abs(dx) > 60) { dx < 0 ? next() : prev(); e.preventDefault(); startTimer(); }
 });
 
@@ -244,3 +376,5 @@ function confetti(){
 }
 
 addEventListener('resize', () => { if (cat && cat.type === 'solar' && !$('player').classList.contains('hidden')) render(true); });
+
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
