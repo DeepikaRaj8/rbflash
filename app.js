@@ -246,14 +246,14 @@ function buildTrace(el, ch){
   el.innerHTML = `<div class="tpanel"><div class="tg ${cat.cls || ''}">${ch}</div><canvas></canvas></div><div class="tbtns"><button id="tPrev">\u25C0</button><button id="tClear">Clear</button><button id="tNext">\u25B6</button></div>`;
   const cv = el.querySelector('canvas'), w = cv.parentNode.clientWidth, h = cv.parentNode.clientHeight, dpr = devicePixelRatio || 1;
   cv.width = w * dpr; cv.height = h * dpr;
-  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.lineCap = g.lineJoin = 'round'; g.lineWidth = w * .06;
+  const g = cv.getContext('2d'); g.lineCap = g.lineJoin = 'round'; g.lineWidth = cv.width * .06;
   g.strokeStyle = ['#E8590C','#1C7ED6','#2F9E44','#D6336C','#7048E8'][idx % 5];
   let on = false, lx, ly;
-  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
   cv.onpointerdown = e => { on = true; cv.setPointerCapture(e.pointerId); [lx, ly] = pos(e); g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx + .1, ly); g.stroke(); };
   cv.onpointermove = e => { if (!on) return; const [x, y] = pos(e); g.beginPath(); g.moveTo(lx, ly); g.lineTo(x, y); g.stroke(); lx = x; ly = y; };
   cv.onpointerup = cv.onpointercancel = () => { on = false; };
-  $('tClear').onclick = () => g.clearRect(0, 0, w, h);
+  $('tClear').onclick = () => g.clearRect(0, 0, cv.width, cv.height);
   $('tNext').onclick = next; $('tPrev').onclick = prev;
 }
 const shuffled = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
@@ -375,6 +375,6 @@ function confetti(){
   })(performance.now());
 }
 
-addEventListener('resize', () => { if (cat && cat.type === 'solar' && !$('player').classList.contains('hidden')) render(true); });
+addEventListener('resize', () => { if (cat && (cat.type === 'solar' || cat.type === 'trace') && !$('player').classList.contains('hidden')) render(true); });
 
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
