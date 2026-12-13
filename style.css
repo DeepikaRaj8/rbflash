@@ -115,3 +115,21 @@ h1{font-size:clamp(2.2rem,6vw,4rem);margin:8px 0 20px;font-weight:700}
 .crow{display:flex;gap:3vmin}
 .cb{width:min(20vh,24vw);height:min(20vh,24vw);border:0;border-radius:5vmin;background:#fff;font:400 min(12vh,15vw)/1 'Andika','Century Gothic',sans-serif;color:#2B2B3A;box-shadow:0 1vmin 0 rgba(0,0,0,.15);cursor:pointer}
 .cb.ok{background:#CAFFBF;outline:1vmin solid #2F9E44}
+
+/* maze and puzzle */
+#card svg.mz{width:min(78vh,92vw);height:min(78vh,92vw);background:#fff;border-radius:4vmin;box-shadow:0 1vmin 0 rgba(0,0,0,.15);touch-action:none}
+.mz text{font-size:14px;text-anchor:middle;dominant-baseline:central;pointer-events:none;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.mz.won{background:#CAFFBF}
+.mz.no{animation:wig .35s}
+.pz{display:flex;flex-direction:column;align-items:center;gap:3vh}
+.pz.wide{flex-direction:row;gap:30px}
+.pboard{position:relative;background:rgba(255,255,255,.55);border-radius:3vmin;z-index:1}
+.pslot{position:absolute;box-sizing:border-box;border:2px dashed rgba(0,0,0,.22)}
+.pshadow,.pin{position:absolute;display:flex;align-items:center;justify-content:center;line-height:1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.pshadow{inset:0;filter:brightness(0) opacity(.28)}
+.ptray{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;position:relative;z-index:2}
+.pc{position:relative;overflow:hidden;background:#fff;outline:2px solid rgba(0,0,0,.25);outline-offset:-2px;border-radius:8px;touch-action:none;cursor:grab;z-index:3}
+.pc.lift{z-index:20;box-shadow:0 2vmin 4vmin rgba(0,0,0,.3)}
+.pc.placed{z-index:2;pointer-events:none;outline-color:#2F9E44}
+.pslot.hid{border-color:transparent}
+.pthumb{display:flex;align-items:center;justify-content:center;line-height:1;background:rgba(255,255,255,.6);border-radius:8px;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}

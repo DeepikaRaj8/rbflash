@@ -102,6 +102,8 @@ const CATEGORIES = [
   {id:'odd', title:'Odd One Out', icon:'🧐', type:'odd', make:makeOdd, items:[]},
   {id:'count', title:'Count & Tap', icon:'🔢', type:'count', make:makeCount, items:[]},
   {id:'flash', title:'Flash & Hide', icon:'👀', type:'flash', make:makeFlash, items:[]},
+  {id:'maze', title:'Maze', icon:'🐭', type:'maze', make:makeMaze, items:[]},
+  {id:'puzzle', title:'Puzzle', icon:'🧩', type:'puzzle', make:makePuzzle, items:[]},
   {id:'colors', title:'Colors',          icon:'\u25A0', type:'color', items:COLOR_CARDS}
 ];
 const COLORS = ['#FFD6A5','#FFADAD','#FDFFB6','#CAFFBF','#9BF6FF','#A0C4FF','#BDB2FF','#FFC6FF'];
@@ -159,7 +161,7 @@ function solarSVG(cur){
   });
   return `<svg class="solar" viewBox="0 0 ${W} 100" preserveAspectRatio="xMinYMid meet" role="img" aria-label="${cur.name}"><defs>${defs}<radialGradient id="sun"><stop offset="0" stop-color="#fff3a6"/><stop offset="1" stop-color="#ff9f1c"/></radialGradient><clipPath id="vp"><rect width="${W}" height="100"/></clipPath></defs><g clip-path="url(#vp)">${stars}${orbits}<circle cx="0" cy="50" r="31" fill="#ffb703" opacity=".18"/><circle cx="0" cy="50" r="24" fill="url(#sun)"/>${bodies}${top}${label}</g></svg>`;
 }
-const FIXED = ['match', 'memory', 'odd', 'count', 'flash'], NOZONE = [...FIXED, 'trace'], SILENT = FIXED;
+const FIXED = ['match', 'memory', 'odd', 'count', 'flash', 'maze', 'puzzle'], NOZONE = [...FIXED, 'trace'], SILENT = FIXED;
 function winNext(ms){ const token = deck, at = idx; setTimeout(() => { if (deck === token && idx === at && !$('player').classList.contains('hidden')) next(); }, ms || 1200); }
 const wrong = b => { b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400); };
 // Odd one out: 3 from one group + 1 from another
@@ -187,6 +189,92 @@ function buildCount(el, r){
   el.querySelectorAll('.cb').forEach((b, i) => b.onclick = () => {
     if (done) return;
     if (r.opts[i] === r.n) { done = true; b.classList.add('ok'); speak(String(r.n)); winNext(1400); } else wrong(b);
+  });
+}
+// Maze: drag the animal through the corridors to its treat (5 rounds, bigger each time)
+function makeMaze(){
+  const D = {N: [0, -1, 'S'], E: [1, 0, 'W'], S: [0, 1, 'N'], W: [-1, 0, 'E']};
+  const W = [['🐭','🧀','mouse'], ['🐶','🦴','dog'], ['🐝','🌻','bee'], ['🐰','🥕','rabbit'], ['🐵','🍌','monkey'], ['🐻','🍯','bear'], ['🐱','🐟','cat'], ['🐿️','🌰','squirrel'], ['🐢','🥬','turtle'], ['🐘','🍉','elephant']];
+  return [3, 3, 4, 4, 5, 5, 6, 6, 7, 8].map((n, i) => {
+    const cells = Array.from({length: n}, () => Array.from({length: n}, () => ({N: 1, E: 1, S: 1, W: 1, v: 0}))), list = [[0, 0]], p = i / 9 * .7;
+    cells[0][0].v = 1;
+    // early mazes: long winding paths; later mazes mix in random picks, giving more branches and dead ends
+    while (list.length) {
+      const at = Math.random() < p ? Math.floor(Math.random() * list.length) : list.length - 1, [x, y] = list[at];
+      const ok = shuffled(Object.keys(D)).filter(k => { const nx = x + D[k][0], ny = y + D[k][1]; return nx >= 0 && ny >= 0 && nx < n && ny < n && !cells[ny][nx].v; });
+      if (!ok.length) { list.splice(at, 1); continue; }
+      const k = ok[0], nx = x + D[k][0], ny = y + D[k][1];
+      cells[y][x][k] = 0; cells[ny][nx][D[k][2]] = 0; cells[ny][nx].v = 1; list.push([nx, ny]);
+    }
+    return {n, cells, hero: W[i][0], goal: W[i][1], name: W[i][2]};
+  });
+}
+function mazeSVG(m){
+  const n = m.n, C = 20, S = n * C; let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const c = m.cells[y][x], X = x * C, Y = y * C;
+    if (c.N) d += `M${X} ${Y}H${X + C}`; if (c.W) d += `M${X} ${Y}V${Y + C}`;
+    if (y === n - 1 && c.S) d += `M${X} ${Y + C}H${X + C}`; if (x === n - 1 && c.E) d += `M${X + C} ${Y}V${Y + C}`;
+  }
+  return `<svg class="mz" viewBox="-2 -2 ${S + 4} ${S + 4}"><path d="${d}" fill="none" stroke="#2B2B3A" stroke-width="2.2" stroke-linecap="round"/><polyline class="trail" fill="none" stroke="#FF922B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".7" points="${C / 2},${C / 2}"/><text class="goal" x="${S - C / 2}" y="${S - C / 2}">${m.goal}</text><text class="hero" x="${C / 2}" y="${C / 2}">${m.hero}</text></svg>`;
+}
+function buildMaze(el, m){
+  el.innerHTML = mazeSVG(m);
+  const svg = el.querySelector('svg'), hero = svg.querySelector('.hero'), trail = svg.querySelector('.trail'), n = m.n, C = 20, S = n * C;
+  const D = {E: [1, 0], W: [-1, 0], S: [0, 1], N: [0, -1]};
+  let px = 0, py = 0, path = [[0, 0]], down = false, won = false;
+  const show = () => { hero.setAttribute('x', px * C + C / 2); hero.setAttribute('y', py * C + C / 2); trail.setAttribute('points', path.map(p => `${p[0] * C + C / 2},${p[1] * C + C / 2}`).join(' ')); };
+  const go = e => {
+    if (won) return;
+    const r = svg.getBoundingClientRect(), cx = Math.floor(((e.clientX - r.left) / r.width * (S + 4) - 2) / C), cy = Math.floor(((e.clientY - r.top) / r.height * (S + 4) - 2) / C);
+    if (cx < 0 || cy < 0 || cx >= n || cy >= n) return;
+    for (let g = 0; g < 8 && (px !== cx || py !== cy); g++) {
+      const dx = cx - px, dy = cy - py, k = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'E' : 'W') : (dy > 0 ? 'S' : 'N');
+      if (m.cells[py][px][k]) { wrong(svg); break; }
+      px += D[k][0]; py += D[k][1];
+      const q = path[path.length - 2];
+      if (q && q[0] === px && q[1] === py) path.pop(); else path.push([px, py]);
+    }
+    show();
+    if (px === n - 1 && py === n - 1) { won = true; svg.classList.add('won'); speak(m.name); winNext(1500); }
+  };
+  svg.onpointerdown = e => { down = true; svg.setPointerCapture(e.pointerId); go(e); };
+  svg.onpointermove = e => { if (down) go(e); };
+  svg.onpointerup = svg.onpointercancel = () => { down = false; };
+}
+// Puzzle: drag the pieces onto the faint shadow of the picture
+function makePuzzle(){
+  const pool = [...ANIMALS, ...FRUITS, ...VEHICLES, ...BIRDS];
+  const pics = shuffled(pool);   // mode 0: shadow + slots, 1: slots only, 2: blank board + small preview picture
+  return [[2, 2], [2, 2], [2, 3], [2, 3], [3, 3], [3, 3], [3, 3], [3, 4], [3, 4], [3, 4]].map(([rows, cols], i) => ({rows, cols, mode: i < 4 ? 0 : i < 7 ? 1 : 2, a: pics[i]}));
+}
+function buildPuzzle(el, r){
+  const {rows, cols, a} = r, n = rows * cols, wide = innerWidth > innerHeight * 1.15, gap = 10;
+  let B = Math.min(innerHeight * .8, innerWidth * (wide ? .46 : .86));
+  const fits = B => {
+    const cell = B / cols, H = rows * cell, tc = Math.max(1, Math.floor((wide ? innerWidth * .94 - B - 30 : innerWidth * .94) / (cell + gap))), th = Math.ceil((n + (r.mode === 2 ? 1 : 0)) / tc) * (cell + gap);
+    return wide ? H <= innerHeight * .84 && th <= innerHeight * .84 : H + th + 30 <= innerHeight * .86;
+  };
+  while (!fits(B) && B > 120) B *= .94;
+  const cell = B / cols, H = rows * cell, fs = Math.min(B, H) * .8, trayW = wide ? innerWidth * .94 - B - 30 : innerWidth * .94;
+  const idxs = Array.from({length: n}, (_, i) => i), at = i => [Math.floor(i / cols), i % cols];
+  const slots = idxs.map(i => { const [y, x] = at(i); return `<div class="pslot${r.mode < 2 ? '' : ' hid'}" style="left:${x * cell}px;top:${y * cell}px;width:${cell}px;height:${cell}px"></div>`; }).join('');
+  const pcs = shuffled(idxs).map(i => { const [y, x] = at(i); return `<div class="pc" data-i="${i}" style="width:${cell}px;height:${cell}px"><div class="pin" style="width:${B}px;height:${H}px;left:${-x * cell}px;top:${-y * cell}px;font-size:${fs}px">${a.emoji}</div></div>`; }).join('');
+  el.innerHTML = `<div class="pz ${wide ? 'wide' : ''}"><div class="pboard" style="width:${B}px;height:${H}px">${slots}${r.mode === 0 ? `<div class="pshadow" style="font-size:${fs}px">${a.emoji}</div>` : ''}</div><div class="ptray" style="width:${trayW}px">${r.mode === 2 ? `<div class="pthumb" style="width:${cell}px;height:${cell}px;font-size:${cell * .7}px">${a.emoji}</div>` : ''}${pcs}</div></div>`;
+  const slotEls = el.querySelectorAll('.pslot'); let left = n;
+  el.querySelectorAll('.pc').forEach(p => {
+    let sx, sy, base, on = false;
+    p.onpointerdown = e => { on = true; sx = e.clientX; sy = e.clientY; base = p.getBoundingClientRect(); p.setPointerCapture(e.pointerId); p.style.transition = 'none'; p.classList.add('lift'); };
+    p.onpointermove = e => { if (on) p.style.transform = `translate(${e.clientX - sx}px,${e.clientY - sy}px)`; };
+    const drop = e => {
+      if (!on) return; on = false; p.classList.remove('lift');
+      const s = slotEls[+p.dataset.i].getBoundingClientRect(), cx = base.left + cell / 2 + e.clientX - sx, cy = base.top + cell / 2 + e.clientY - sy;
+      if (Math.hypot(cx - (s.left + cell / 2), cy - (s.top + cell / 2)) < cell * .55) {
+        p.style.transition = 'transform .2s'; p.style.transform = `translate(${s.left - base.left}px,${s.top - base.top}px)`; p.classList.add('placed');
+        if (--left === 0) { speak(a.name); winNext(1800); }
+      } else { p.style.transition = 'transform .25s'; p.style.transform = ''; }
+    };
+    p.onpointerup = p.onpointercancel = drop;
   });
 }
 // Flash and hide: see a picture for 2 seconds, then pick it from 3
@@ -310,6 +398,8 @@ function render(quiet){
   else if (cat.type === 'odd') buildOdd(el, it);
   else if (cat.type === 'count') buildCount(el, it);
   else if (cat.type === 'flash') buildFlash(el, it);
+  else if (cat.type === 'maze') buildMaze(el, it);
+  else if (cat.type === 'puzzle') buildPuzzle(el, it);
   else if (cat.type === 'solar') el.innerHTML = solarSVG(it);
   else if (cat.type === 'text') el.innerHTML = `<div class="glyph ${cat.cls || ''}">${it}</div>`;
   else if (cat.type === 'word') el.innerHTML = `<div class="glyph word ${cat.cls || ''}">${it}</div>`;
@@ -375,6 +465,6 @@ function confetti(){
   })(performance.now());
 }
 
-addEventListener('resize', () => { if (cat && (cat.type === 'solar' || cat.type === 'trace') && !$('player').classList.contains('hidden')) render(true); });
+addEventListener('resize', () => { if (cat && ['solar', 'trace', 'puzzle'].includes(cat.type) && !$('player').classList.contains('hidden')) render(true); });
 
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
