@@ -104,6 +104,9 @@ const CATEGORIES = [
   {id:'flash', title:'Flash & Hide', icon:'👀', type:'flash', make:makeFlash, items:[]},
   {id:'maze', title:'Maze', icon:'🐭', type:'maze', make:makeMaze, items:[]},
   {id:'puzzle', title:'Puzzle', icon:'🧩', type:'puzzle', make:makePuzzle, items:[]},
+  {id:'sort', title:'Sorting', icon:'🧺', type:'sort', make:makeSort, items:[]},
+  {id:'pattern', title:'What Comes Next?', icon:'🔴🔵', type:'pattern', make:makePattern, items:[]},
+  {id:'connect', title:'Connect the Dots', icon:'⭐', type:'connect', make:makeConnect, items:[]},
   {id:'colors', title:'Colors',          icon:'\u25A0', type:'color', items:COLOR_CARDS}
 ];
 const COLORS = ['#FFD6A5','#FFADAD','#FDFFB6','#CAFFBF','#9BF6FF','#A0C4FF','#BDB2FF','#FFC6FF'];
@@ -161,7 +164,7 @@ function solarSVG(cur){
   });
   return `<svg class="solar" viewBox="0 0 ${W} 100" preserveAspectRatio="xMinYMid meet" role="img" aria-label="${cur.name}"><defs>${defs}<radialGradient id="sun"><stop offset="0" stop-color="#fff3a6"/><stop offset="1" stop-color="#ff9f1c"/></radialGradient><clipPath id="vp"><rect width="${W}" height="100"/></clipPath></defs><g clip-path="url(#vp)">${stars}${orbits}<circle cx="0" cy="50" r="31" fill="#ffb703" opacity=".18"/><circle cx="0" cy="50" r="24" fill="url(#sun)"/>${bodies}${top}${label}</g></svg>`;
 }
-const FIXED = ['match', 'memory', 'odd', 'count', 'flash', 'maze', 'puzzle'], NOZONE = [...FIXED, 'trace'], SILENT = FIXED;
+const FIXED = ['match', 'memory', 'odd', 'count', 'flash', 'maze', 'puzzle', 'sort', 'pattern', 'connect'], NOZONE = [...FIXED, 'trace'], SILENT = FIXED;
 function winNext(ms){ const token = deck, at = idx; setTimeout(() => { if (deck === token && idx === at && !$('player').classList.contains('hidden')) next(); }, ms || 1200); }
 const wrong = b => { b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400); };
 // Odd one out: 3 from one group + 1 from another
@@ -276,6 +279,95 @@ function buildPuzzle(el, r){
     };
     p.onpointerup = p.onpointercancel = drop;
   });
+}
+// Sorting: drag each picture into the right basket (10 rounds: 4 items, then 6)
+function makeSort(){
+  const T = [
+    [['Fruits','🍎'], ['Vegetables','🥕'], FRUITS, VEGETABLES.filter(x => !['Tomato','Pumpkin','Peanut'].includes(x.name))],
+    [['Fly','🕊️'], ['Swim','🐟'], E([['Butterfly','🦋'],['Bee','🐝'],['Parrot','🦜'],['Eagle','🦅'],['Owl','🦉'],['Sparrow','🐦']]), E([['Fish','🐟'],['Whale','🐳'],['Dolphin','🐬'],['Octopus','🐙'],['Crab','🦀'],['Shark','🦈']])],
+    [['Big','🐘'], ['Small','🐜'], E([['Elephant','🐘'],['Whale','🐳'],['Giraffe','🦒'],['Bus','🚌'],['Ship','🚢'],['Train','🚆']]), E([['Mouse','🐭'],['Ant','🐜'],['Ladybug','🐞'],['Snail','🐌'],['Bee','🐝'],['Cherry','🍒']])],
+    [['Road','🚗'], ['Sky','✈️'], E([['Car','🚗'],['Bus','🚌'],['Truck','🚚'],['Taxi','🚕'],['Tractor','🚜'],['Motorcycle','🏍️']]), E([['Airplane','✈️'],['Helicopter','🚁'],['Rocket','🚀'],['Balloon','🎈'],['UFO','🛸']])],
+    [['Farm','🐮'], ['Wild','🦁'], E([['Cow','🐮'],['Pig','🐷'],['Sheep','🐑'],['Horse','🐴'],['Chicken','🐔'],['Duck','🦆']]), E([['Lion','🦁'],['Tiger','🐯'],['Elephant','🐘'],['Zebra','🦓'],['Giraffe','🦒'],['Bear','🐻']])],
+    [['Hot','🔥'], ['Cold','❄️'], E([['Fire','🔥'],['Sun','☀️'],['Hot drink','☕'],['Chili','🌶️'],['Volcano','🌋']]), E([['Snowflake','❄️'],['Snowman','⛄'],['Ice cream','🍦'],['Cold face','🥶'],['Penguin','🐧']])],
+    [['Day','☀️'], ['Night','🌙'], E([['Sun','☀️'],['Rainbow','🌈'],['Rooster','🐓'],['Sunflower','🌻'],['Bicycle','🚲']]), E([['Moon','🌙'],['Star','⭐'],['Owl','🦉'],['Bed','🛏️'],['Sleepy','😴'],['Bat','🦇']])]
+  ];
+  return Array.from({length: 10}, (_, i) => {
+    const [a, b, A, B] = T[i % T.length], k = i < 4 ? 2 : 3, flip = Math.random() < .5;
+    const items = shuffled([...shuffled(A).slice(0, k).map(x => ({...x, side: flip ? 1 : 0})), ...shuffled(B).slice(0, k).map(x => ({...x, side: flip ? 0 : 1}))]);
+    return {baskets: flip ? [b, a] : [a, b], items};
+  });
+}
+function buildSort(el, r){
+  el.innerHTML = `<div class="stray">${r.items.map((a, i) => `<div class="sit" data-i="${i}"><div class="emo">${a.emoji}</div></div>`).join('')}</div><div class="sbaskets">${r.baskets.map(b => `<div class="bk"><div class="bn"><span class="emo">${b[1]}</span>${b[0]}</div><div class="bin"></div></div>`).join('')}</div>`;
+  const bks = [...el.querySelectorAll('.bk')]; let left = r.items.length;
+  el.querySelectorAll('.sit').forEach(t => {
+    const it = r.items[+t.dataset.i]; let sx, sy, on = false;
+    t.onpointerdown = e => { on = true; sx = e.clientX; sy = e.clientY; t.setPointerCapture(e.pointerId); t.style.transition = 'none'; t.classList.add('lift'); speak(it.name); };
+    t.onpointermove = e => { if (on) t.style.transform = `translate(${e.clientX - sx}px,${e.clientY - sy}px) scale(1.1)`; };
+    const drop = e => {
+      if (!on) return; on = false; t.classList.remove('lift');
+      const hit = bks.findIndex(b => { const q = b.getBoundingClientRect(); return e.clientX > q.left && e.clientX < q.right && e.clientY > q.top && e.clientY < q.bottom; });
+      if (hit === it.side) {
+        bks[hit].querySelector('.bin').insertAdjacentHTML('beforeend', `<span class="emo">${it.emoji}</span>`);
+        t.style.visibility = 'hidden'; t.style.pointerEvents = 'none';
+        bks[hit].classList.add('ok'); setTimeout(() => bks[hit].classList.remove('ok'), 400);
+        if (--left === 0) winNext(1300);
+      } else { if (hit >= 0) wrong(bks[hit]); t.style.transition = 'transform .25s'; t.style.transform = ''; }
+    };
+    t.onpointerup = t.onpointercancel = drop;
+  });
+}
+// Patterns: pick what comes next (AB, AAB, ABC ... getting harder)
+function makePattern(){
+  const sets = [['🔴','🔵','🟡','🟢','🟣','🟠'], ['⭐','❤️','🔺','🔷','🟩','🟣'], ANIMALS.map(a => a.emoji), FRUITS.map(a => a.emoji)];
+  return ['AB', 'AB', 'AAB', 'ABB', 'ABC', 'ABC', 'AABB', 'AAB', 'ABCD', 'AABC'].map((t, i) => {
+    const S = shuffled(sets[i < 2 ? 0 : (i + 1) % 4]), L = [...new Set(t)], sym = Object.fromEntries(L.map((c, k) => [c, S[k]]));
+    const seq = Array.from({length: 2 * t.length + 1}, (_, k) => sym[t[k % t.length]]), ans = seq.pop();
+    return {seq, ans, opts: shuffled([ans, ...shuffled(S.filter(s => s !== ans)).slice(0, 2)])};
+  });
+}
+function buildPattern(el, r){
+  el.innerHTML = `<div class="prow" style="--n:${r.seq.length + 1}">${r.seq.map(s => `<div class="pt"><span class="emo">${s}</span></div>`).join('')}<div class="pt q">?</div></div><div class="name">What comes next?</div><div class="frow">${r.opts.map(o => `<button class="oc"><div class="emo">${o}</div></button>`).join('')}</div>`;
+  let done = false; const q = el.querySelector('.q');
+  el.querySelectorAll('.oc').forEach((b, i) => b.onclick = () => {
+    if (done) return;
+    if (r.opts[i] === r.ans) { done = true; b.classList.add('ok'); q.classList.add('ok'); q.innerHTML = `<span class="emo">${r.ans}</span>`; winNext(1400); } else wrong(b);
+  });
+}
+// Connect the dots: tap 1, 2, 3 ... in order; the picture fills in at the end
+const dotNorm = pts => { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), s = 76 / Math.max(x1 - x0, y1 - y0); return pts.map(p => [+(50 + (p[0] - (x0 + x1) / 2) * s).toFixed(1), +(50 + (p[1] - (y0 + y1) / 2) * s).toFixed(1)]); };
+function dotEqual(d, n){
+  d = [...d, d[0]]; const c = [0];
+  for (let i = 1; i < d.length; i++) c.push(c[i - 1] + Math.hypot(d[i][0] - d[i - 1][0], d[i][1] - d[i - 1][1]));
+  return Array.from({length: n}, (_, j) => { const t = c[c.length - 1] * j / n; let i = 1; while (c[i] < t) i++; const f = (t - c[i - 1]) / (c[i] - c[i - 1] || 1); return [d[i - 1][0] + (d[i][0] - d[i - 1][0]) * f, d[i - 1][1] + (d[i][1] - d[i - 1][1]) * f]; });
+}
+const dotPoly = n => dotNorm(Array.from({length: n}, (_, i) => [Math.sin(2 * Math.PI * i / n), -Math.cos(2 * Math.PI * i / n)]));
+const dotStar = k => dotNorm(Array.from({length: 2 * k}, (_, i) => { const a = Math.PI * i / k, r = i % 2 ? .45 : 1; return [r * Math.sin(a), -r * Math.cos(a)]; }));
+const dotHeart = n => dotNorm(dotEqual(Array.from({length: 400}, (_, i) => { const t = 2 * Math.PI * i / 400; return [16 * Math.sin(t) ** 3, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]; }), n));
+const dotOval = n => dotNorm(dotEqual(Array.from({length: 400}, (_, i) => { const t = 2 * Math.PI * i / 400; return [.78 * Math.sin(t), -Math.cos(t)]; }), n));
+function makeConnect(){
+  const cols = ['#E8590C','#1C7ED6','#2F9E44','#D6336C','#7048E8','#E67700','#0CA678','#C92A2A','#F59F00','#D6336C'];
+  return [['Pentagon', dotPoly(5)], ['Hexagon', dotPoly(6)], ['Octagon', dotPoly(8)], ['Star', dotStar(5)], ['Heart', dotHeart(10)], ['Star', dotStar(6)], ['Balloon', dotOval(14)], ['Star', dotStar(8)], ['Sun', dotPoly(20)], ['Heart', dotHeart(20)]].map(([name, pts], i) => ({name, pts, color: cols[i]}));
+}
+function buildConnect(el, r){
+  const pts = r.pts, N = pts.length, R = N > 10 ? 4.3 : 5.2, str = a => a.map(p => p.join(',')).join(' ');
+  el.innerHTML = `<svg class="cd" viewBox="0 0 100 100"><polygon class="cfill" points="${str(pts)}" fill="${r.color}" opacity="0"/><polyline class="cline" points="" fill="none" stroke="${r.color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>${pts.map((p, i) => `<g class="cdot"><circle cx="${p[0]}" cy="${p[1]}" r="${R}"/><text x="${p[0]}" y="${p[1]}" font-size="${R * 1.15}">${i + 1}</text></g>`).join('')}</svg><div class="name">&nbsp;</div>`;
+  const svg = el.querySelector('svg'), dots = [...svg.querySelectorAll('.cdot')], line = svg.querySelector('.cline'), fill = svg.querySelector('.cfill');
+  let k = 0;
+  const mark = () => dots.forEach((d, i) => { d.classList.toggle('done', i < k); d.classList.toggle('nx', i === k); });
+  mark();
+  svg.onpointerdown = e => {
+    if (k >= N) return;
+    const q = svg.getBoundingClientRect(), x = (e.clientX - q.left) / q.width * 100, y = (e.clientY - q.top) / q.height * 100;
+    let best = -1, bd = 9; pts.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = i; } });
+    if (best === k) {
+      k++; line.setAttribute('points', str(pts.slice(0, k))); speak(String(k)); mark();
+      if (k === N) {
+        line.setAttribute('points', str([...pts, pts[0]])); fill.setAttribute('opacity', .85);
+        el.querySelector('.name').textContent = r.name + '!'; setTimeout(() => speak(r.name), 700); winNext(2600);
+      }
+    } else if (best >= 0) wrong(svg);
+  };
 }
 // Flash and hide: see a picture for 2 seconds, then pick it from 3
 function makeFlash(){
@@ -400,6 +492,9 @@ function render(quiet){
   else if (cat.type === 'flash') buildFlash(el, it);
   else if (cat.type === 'maze') buildMaze(el, it);
   else if (cat.type === 'puzzle') buildPuzzle(el, it);
+  else if (cat.type === 'sort') buildSort(el, it);
+  else if (cat.type === 'pattern') buildPattern(el, it);
+  else if (cat.type === 'connect') buildConnect(el, it);
   else if (cat.type === 'solar') el.innerHTML = solarSVG(it);
   else if (cat.type === 'text') el.innerHTML = `<div class="glyph ${cat.cls || ''}">${it}</div>`;
   else if (cat.type === 'word') el.innerHTML = `<div class="glyph word ${cat.cls || ''}">${it}</div>`;

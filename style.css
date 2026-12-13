@@ -133,3 +133,29 @@ h1{font-size:clamp(2.2rem,6vw,4rem);margin:8px 0 20px;font-weight:700}
 .pc.placed{z-index:2;pointer-events:none;outline-color:#2F9E44}
 .pslot.hid{border-color:transparent}
 .pthumb{display:flex;align-items:center;justify-content:center;line-height:1;background:rgba(255,255,255,.6);border-radius:8px;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+
+/* sorting, patterns, connect the dots */
+.stray{display:flex;flex-wrap:wrap;gap:2vmin;justify-content:center;max-width:94vw;min-height:min(16vh,22vw)}
+.sit{width:min(16vh,22vw);height:min(16vh,22vw);background:#fff;border-radius:4vmin;box-shadow:0 .8vmin 0 rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;position:relative;z-index:5}
+.sit .emo{font-size:min(11vh,15vw)}
+.sit.lift{z-index:20;box-shadow:0 2vmin 4vmin rgba(0,0,0,.3)}
+.sbaskets{display:flex;gap:3vmin;margin-top:3vh}
+.bk{width:min(44vw,46vh);min-height:min(34vh,44vw);border-radius:5vmin;background:rgba(255,255,255,.6);border:.8vmin dashed rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;padding:1.5vh;gap:1vh}
+.bn{font-family:'Andika','Century Gothic',sans-serif;font-size:min(4.5vh,6vw);display:flex;align-items:center;gap:1.5vmin}
+.bn .emo{font-size:min(7vh,10vw)}
+.bin{display:flex;flex-wrap:wrap;justify-content:center;gap:.5vmin}
+.bin .emo{font-size:min(7vh,10vw)}
+.bk.ok{background:#CAFFBF}
+.bk.no{animation:wig .35s}
+.prow{--s:min(12vh,calc(88vw / var(--n)));display:flex;gap:1vmin;justify-content:center}
+.pt{width:var(--s);height:var(--s);background:#fff;border-radius:18%;display:flex;align-items:center;justify-content:center;box-shadow:0 .6vmin 0 rgba(0,0,0,.15)}
+.pt .emo{font-size:calc(var(--s) * .62)}
+.pt.q{background:rgba(255,255,255,.5);border:.7vmin dashed rgba(0,0,0,.35);box-shadow:none;font:700 calc(var(--s) * .5)/1 'Andika',sans-serif;color:#2B2B3A;box-sizing:border-box}
+.pt.q.ok{background:#fff;border:.7vmin solid #2F9E44}
+#card svg.cd{width:min(70vh,92vw);height:min(70vh,92vw);background:#fff;border-radius:4vmin;box-shadow:0 1vmin 0 rgba(0,0,0,.15)}
+.cd.no{animation:wig .35s}
+.cd text{text-anchor:middle;dominant-baseline:central;font-weight:700;pointer-events:none;fill:#2B2B3A;font-family:'Andika',sans-serif}
+.cdot circle{fill:#fff;stroke:#2B2B3A;stroke-width:.7}
+.cdot.done circle{fill:#CAFFBF}
+.cdot.nx circle{stroke:#E8590C;stroke-width:1.6;animation:pulse 1s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{transform:scale(1.25)}}
