@@ -107,6 +107,8 @@ const CATEGORIES = [
   {id:'sort', title:'Sorting', icon:'🧺', type:'sort', make:makeSort, items:[]},
   {id:'pattern', title:'What Comes Next?', icon:'🔴🔵', type:'pattern', make:makePattern, items:[]},
   {id:'connect', title:'Connect the Dots', icon:'⭐', type:'connect', make:makeConnect, items:[]},
+  {id:'moreless', title:'More or Less', icon:'⚖️', type:'moreless', make:makeMoreLess, items:[]},
+  {id:'dotflash', title:'Dot Flash', icon:'⚡', type:'dotflash', make:makeDotFlash, items:[]},
   {id:'colors', title:'Colors',          icon:'\u25A0', type:'color', items:COLOR_CARDS}
 ];
 const COLORS = ['#FFD6A5','#FFADAD','#FDFFB6','#CAFFBF','#9BF6FF','#A0C4FF','#BDB2FF','#FFC6FF'];
@@ -164,7 +166,7 @@ function solarSVG(cur){
   });
   return `<svg class="solar" viewBox="0 0 ${W} 100" preserveAspectRatio="xMinYMid meet" role="img" aria-label="${cur.name}"><defs>${defs}<radialGradient id="sun"><stop offset="0" stop-color="#fff3a6"/><stop offset="1" stop-color="#ff9f1c"/></radialGradient><clipPath id="vp"><rect width="${W}" height="100"/></clipPath></defs><g clip-path="url(#vp)">${stars}${orbits}<circle cx="0" cy="50" r="31" fill="#ffb703" opacity=".18"/><circle cx="0" cy="50" r="24" fill="url(#sun)"/>${bodies}${top}${label}</g></svg>`;
 }
-const FIXED = ['match', 'memory', 'odd', 'count', 'flash', 'maze', 'puzzle', 'sort', 'pattern', 'connect'], NOZONE = [...FIXED, 'trace'], SILENT = FIXED;
+const FIXED = ['match', 'memory', 'odd', 'count', 'flash', 'maze', 'puzzle', 'sort', 'pattern', 'connect', 'moreless', 'dotflash'], NOZONE = [...FIXED, 'trace'], SILENT = FIXED;
 function winNext(ms){ const token = deck, at = idx; setTimeout(() => { if (deck === token && idx === at && !$('player').classList.contains('hidden')) next(); }, ms || 1200); }
 const wrong = b => { b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400); };
 // Odd one out: 3 from one group + 1 from another
@@ -369,6 +371,38 @@ function buildConnect(el, r){
     } else if (best >= 0) wrong(svg);
   };
 }
+// More or less: tap the bigger (later sometimes the smaller) group; no counting needed
+function makeMoreLess(){
+  const P = [[2, 8], [3, 9], [5, 10], [4, 9], [8, 13], [10, 15], [12, 16], [14, 18], [17, 20], [20, 23]], fruit = shuffled(FRUITS);
+  return P.map(([lo, hi], i) => { const flip = Math.random() < .5; return {a: flip ? hi : lo, b: flip ? lo : hi, ask: i >= 6 && i % 2 === 0 ? 'less' : 'more', emoji: i % 3 === 1 ? fruit[i].emoji : null, r: hi > 10 ? 6 : 9}; });
+}
+function buildMoreLess(el, r){
+  const ns = [r.a, r.b], win = r.ask === 'less' ? Math.min(...ns) : Math.max(...ns), q = r.ask === 'less' ? 'Which has FEWER?' : 'Which has MORE?';
+  el.innerHTML = `<div class="mol">${ns.map(n => `<button class="mbtn">${dotsSVG(n, r.r, r.emoji)}<div class="mnum">&nbsp;</div></button>`).join('')}</div><div class="name">${q}</div>`;
+  speak(q.toLowerCase().replace('?', '').replace('which', 'Which') + '?');
+  let done = false; const bs = [...el.querySelectorAll('.mbtn')];
+  bs.forEach((b, i) => b.onclick = () => {
+    if (done) return;
+    if (ns[i] === win) { done = true; b.classList.add('ok'); bs.forEach((x, k) => { x.querySelector('.mnum').textContent = ns[k]; }); speak(String(win)); winNext(1800); } else wrong(b);
+  });
+}
+// Dot flash quiz: dots show for about 1 second, then pick the number
+function makeDotFlash(){
+  return [2, 3, 4, 5, 6, 8, 10, 12, 15, 20].map(n => ({n, opts: shuffled([n, ...shuffled([-3, -2, -1, 1, 2, 3].map(d => n + d).filter(x => x >= 1)).slice(0, 2)])}));
+}
+function buildDotFlash(el, r){
+  el.innerHTML = dotsSVG(r.n) + '<div class="name">Look!</div>'; speak('Look!');
+  const token = deck, at = idx;
+  setTimeout(() => {
+    if (deck !== token || idx !== at || $('player').classList.contains('hidden')) return;
+    el.innerHTML = `<div class="name">How many?</div><div class="crow">${r.opts.map(o => `<button class="cb">${o}</button>`).join('')}</div>`;
+    speak('How many?'); let done = false;
+    el.querySelectorAll('.cb').forEach((b, i) => b.onclick = () => {
+      if (done) return;
+      if (r.opts[i] === r.n) { done = true; b.classList.add('ok'); speak(String(r.n)); winNext(1400); } else wrong(b);
+    });
+  }, r.n > 12 ? 1500 : 1000);
+}
 // Flash and hide: see a picture for 2 seconds, then pick it from 3
 function makeFlash(){
   const pool = [...ANIMALS, ...FRUITS, ...VEHICLES, ...BIRDS];
@@ -394,15 +428,16 @@ function countdown(){
   cd = setInterval(() => { if (--n === 0) { stopCountdown(); startTimer(); } else r.textContent = n; }, 800);
 }
 // Dot cards: n red dots in random places, to see the amount instead of counting
-function dotsHTML(n){
-  let r = n <= 10 ? 9 : n <= 30 ? 6 : n <= 60 ? 4.2 : 3.1, pts = [];
+function dotsSVG(n, rFix, emoji){
+  let r = rFix || (n <= 10 ? 9 : n <= 30 ? 6 : n <= 60 ? 4.2 : 3.1), pts = [];
   for (let tries = 0; pts.length < n; ) {
     const x = r + 1 + Math.random() * (98 - 2 * r), y = r + 1 + Math.random() * (98 - 2 * r);
     if (pts.every(p => Math.hypot(p[0] - x, p[1] - y) > 2 * r + .8)) pts.push([x, y]);
     else if (++tries > 3000) { r *= .94; pts = []; tries = 0; }
   }
-  return `<svg class="dotcard" viewBox="0 0 100 100"><rect width="100" height="100" rx="6" fill="#fff"/>${pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="#E03131"/>`).join('')}</svg><div class="name">${n}</div>`;
+  return `<svg class="dotcard" viewBox="0 0 100 100"><rect width="100" height="100" rx="6" fill="#fff"/>${pts.map(p => emoji ? `<text x="${p[0]}" y="${p[1]}" font-size="${r * 2}" text-anchor="middle" dominant-baseline="central">${emoji}</text>` : `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="#E03131"/>`).join('')}</svg>`;
 }
+const dotsHTML = n => dotsSVG(n) + `<div class="name">${n}</div>`;
 // Memory game: each round has more pairs
 function buildMemory(el, pairs){
   const set = shuffled(ANIMALS).slice(0, pairs), cards = shuffled([...set, ...set]), total = cards.length;
@@ -495,6 +530,8 @@ function render(quiet){
   else if (cat.type === 'sort') buildSort(el, it);
   else if (cat.type === 'pattern') buildPattern(el, it);
   else if (cat.type === 'connect') buildConnect(el, it);
+  else if (cat.type === 'moreless') buildMoreLess(el, it);
+  else if (cat.type === 'dotflash') buildDotFlash(el, it);
   else if (cat.type === 'solar') el.innerHTML = solarSVG(it);
   else if (cat.type === 'text') el.innerHTML = `<div class="glyph ${cat.cls || ''}">${it}</div>`;
   else if (cat.type === 'word') el.innerHTML = `<div class="glyph word ${cat.cls || ''}">${it}</div>`;

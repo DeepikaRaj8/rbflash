@@ -159,3 +159,11 @@ h1{font-size:clamp(2.2rem,6vw,4rem);margin:8px 0 20px;font-weight:700}
 .cdot.done circle{fill:#CAFFBF}
 .cdot.nx circle{stroke:#E8590C;stroke-width:1.6;animation:pulse 1s infinite;transform-box:fill-box;transform-origin:center}
 @keyframes pulse{50%{transform:scale(1.25)}}
+
+/* more or less, dot flash */
+.mol{display:flex;gap:3vmin}
+.mbtn{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1vh;font-family:inherit}
+#card .mol svg.dotcard{width:min(44vw,38vh);height:min(44vw,38vh)}
+.mbtn.ok svg{outline:1vmin solid #2F9E44}
+.mbtn.no{animation:wig .35s}
+.mnum{font:700 min(6vh,8vw)/1 'Andika',sans-serif;color:#2B2B3A;min-height:1em}
