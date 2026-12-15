@@ -109,6 +109,7 @@ const CATEGORIES = [
   {id:'connect', title:'Connect the Dots', icon:'⭐', type:'connect', make:makeConnect, items:[]},
   {id:'moreless', title:'More or Less', icon:'⚖️', type:'moreless', make:makeMoreLess, items:[]},
   {id:'dotflash', title:'Dot Flash', icon:'⚡', type:'dotflash', make:makeDotFlash, items:[]},
+  {id:'curvy', title:'Curvy Maze', icon:'🌀', type:'curvy', make:makeCurvy, items:[]},
   {id:'colors', title:'Colors',          icon:'\u25A0', type:'color', items:COLOR_CARDS}
 ];
 const COLORS = ['#FFD6A5','#FFADAD','#FDFFB6','#CAFFBF','#9BF6FF','#A0C4FF','#BDB2FF','#FFC6FF'];
@@ -166,7 +167,7 @@ function solarSVG(cur){
   });
   return `<svg class="solar" viewBox="0 0 ${W} 100" preserveAspectRatio="xMinYMid meet" role="img" aria-label="${cur.name}"><defs>${defs}<radialGradient id="sun"><stop offset="0" stop-color="#fff3a6"/><stop offset="1" stop-color="#ff9f1c"/></radialGradient><clipPath id="vp"><rect width="${W}" height="100"/></clipPath></defs><g clip-path="url(#vp)">${stars}${orbits}<circle cx="0" cy="50" r="31" fill="#ffb703" opacity=".18"/><circle cx="0" cy="50" r="24" fill="url(#sun)"/>${bodies}${top}${label}</g></svg>`;
 }
-const FIXED = ['match', 'memory', 'odd', 'count', 'flash', 'maze', 'puzzle', 'sort', 'pattern', 'connect', 'moreless', 'dotflash'], NOZONE = [...FIXED, 'trace'], SILENT = FIXED;
+const FIXED = ['match', 'memory', 'odd', 'count', 'flash', 'maze', 'puzzle', 'sort', 'pattern', 'connect', 'moreless', 'dotflash', 'curvy'], NOZONE = [...FIXED, 'trace'], SILENT = FIXED;
 function winNext(ms){ const token = deck, at = idx; setTimeout(() => { if (deck === token && idx === at && !$('player').classList.contains('hidden')) next(); }, ms || 1200); }
 const wrong = b => { b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400); };
 // Odd one out: 3 from one group + 1 from another
@@ -246,6 +247,81 @@ function buildMaze(el, m){
   svg.onpointerdown = e => { down = true; svg.setPointerCapture(e.pointerId); go(e); };
   svg.onpointermove = e => { if (down) go(e); };
   svg.onpointerup = svg.onpointercancel = () => { down = false; };
+}
+// Curvy maze: a round maze with curved walls. Start at the outside edge, reach the middle (10 levels, 3 to 8 rings)
+function makeCurvy(){
+  const PAIRS = [['🐞','🍎','ladybug'], ['🐸','🦋','frog'], ['🐥','🌽','chick'], ['🐷','🥔','pig'], ['🦒','🍃','giraffe'], ['🐼','🎋','panda'], ['🐨','🌿','koala'], ['🦊','🍇','fox'], ['🐴','🥕','horse'], ['🐑','🌱','sheep']];
+  return [3, 3, 4, 4, 5, 5, 6, 6, 7, 8].map((R, lv) => {
+    const n = [1, 6]; for (let r = 2; r < R; r++) n.push(n[r - 1] * (2 * Math.PI * (r + .5) / n[r - 1] >= 1.5 ? 2 : 1));
+    const off = [], rc = []; let tot = 0;
+    n.forEach((k, r) => { off[r] = tot; tot += k; for (let c = 0; c < k; c++) rc.push([r, c]); });
+    const nb = Array.from({length: tot}, () => []), add = (a, b) => { if (a !== b && !nb[a].includes(b)) { nb[a].push(b); nb[b].push(a); } };
+    for (let r = 1; r < R; r++) for (let c = 0; c < n[r]; c++) { add(off[r] + c, off[r] + (c + 1) % n[r]); add(off[r] + c, off[r - 1] + Math.floor(c * n[r - 1] / n[r])); }
+    // Grow passages from the middle, preferring to run ALONG a ring (so routes wind around the circle).
+    // Make many candidate mazes and keep the one whose route from the outside to the middle goes furthest around.
+    const start = off[R - 1] + Math.floor(n[R - 1] / 2), p = lv / 9 * .35, q = .88 - lv / 9 * .13;
+    let link, best = -1;
+    for (let tries = 0; tries < 40; tries++) {
+      const L = Array.from({length: tot}, () => new Set()), seen = new Set([0]), list = [0];
+      while (list.length) {
+        const at = Math.random() < p ? Math.floor(Math.random() * list.length) : list.length - 1, id = list[at], ok = nb[id].filter(x => !seen.has(x));
+        if (!ok.length) { list.splice(at, 1); continue; }
+        const same = ok.filter(x => rc[x][0] === rc[id][0]), pool = same.length && Math.random() < q ? same : ok, x = pool[Math.floor(Math.random() * pool.length)];
+        L[id].add(x); L[x].add(id); seen.add(x); list.push(x);
+      }
+      const prev = new Map([[start, null]]), qu = [start];
+      while (qu.length) { const a = qu.shift(); for (const b of L[a]) if (!prev.has(b)) { prev.set(b, a); qu.push(b); } }
+      let s = 0; for (let x = 0; x !== start; x = prev.get(x)) { const y = prev.get(x); if (rc[x][0] === rc[y][0]) s += 1 / n[rc[x][0]]; }
+      if (s > best) { best = s; link = L; }
+    }
+    const w = PAIRS[lv];
+    return {R, n, off, rc, nb, link, start, hero: w[0], goal: w[1], name: w[2]};
+  });
+}
+function curvyPos(m, id){
+  const [r, c] = m.rc[id], H = 90 / m.R, a = 2 * Math.PI * (c + .5) / m.n[r];
+  return r ? [+((r + .5) * H * Math.sin(a)).toFixed(1), +(-(r + .5) * H * Math.cos(a)).toFixed(1)] : [0, 0];
+}
+function curvySVG(m){
+  const {R, n} = m, H = 90 / R, P = (a, r) => [(r * Math.sin(a)).toFixed(1), (-r * Math.cos(a)).toFixed(1)];
+  let d = '';
+  for (let r = 1; r < R; r++) for (let c = 0; c < n[r]; c++) {
+    const id = m.off[r] + c, a0 = 2 * Math.PI * c / n[r], a1 = 2 * Math.PI * (c + 1) / n[r];
+    if (!m.link[id].has(m.off[r - 1] + Math.floor(c * n[r - 1] / n[r]))) { const s = P(a0, r * H), e = P(a1, r * H); d += `M${s[0]} ${s[1]}A${r * H} ${r * H} 0 0 1 ${e[0]} ${e[1]}`; }
+    if (!m.link[id].has(m.off[r] + (c + 1) % n[r])) { const s = P(a1, r * H), e = P(a1, (r + 1) * H); d += `M${s[0]} ${s[1]}L${e[0]} ${e[1]}`; }
+  }
+  d += `M0 ${-R * H}A${R * H} ${R * H} 0 1 1 0 ${R * H}A${R * H} ${R * H} 0 1 1 0 ${-R * H}`;
+  const sp = curvyPos(m, m.start);
+  return `<svg class="mz" viewBox="-96 -96 192 192"><path d="${d}" fill="none" stroke="#2B2B3A" stroke-width="2" stroke-linecap="round"/><polyline class="trail" fill="none" stroke="#FF922B" stroke-width="${Math.min(5, H * .35)}" stroke-linecap="round" stroke-linejoin="round" opacity=".7" points="${sp.join(',')}"/><text class="goal" x="0" y="0" style="font-size:${Math.min(18, H * 1.4)}px">${m.goal}</text><text class="hero" x="${sp[0]}" y="${sp[1]}" style="font-size:${Math.min(14, H * .8)}px">${m.hero}</text></svg>`;
+}
+function buildCurvy(el, m){
+  el.innerHTML = curvySVG(m);
+  const svg = el.querySelector('svg'), hero = svg.querySelector('.hero'), trail = svg.querySelector('.trail'), {R, n, off} = m, H = 90 / R;
+  let cur = m.start, path = [cur], down = false, won = false;
+  const show = () => { const c = curvyPos(m, cur); hero.setAttribute('x', c[0]); hero.setAttribute('y', c[1]); trail.setAttribute('points', path.map(i => curvyPos(m, i).join(',')).join(' ')); };
+  // follow open passages (up to 4 steps) toward the cell under the finger
+  const stepTo = t => {
+    const prev = new Map([[cur, null]]); let fr = [cur];
+    for (let d = 0; d < 4 && !prev.has(t); d++) { const nx = []; for (const a of fr) for (const b of m.link[a]) if (!prev.has(b)) { prev.set(b, a); nx.push(b); } fr = nx; }
+    if (!prev.has(t)) return false;
+    const seq = []; for (let x = t; x !== cur; x = prev.get(x)) seq.unshift(x);
+    for (const x of seq) { if (path[path.length - 2] === x) path.pop(); else path.push(x); cur = x; }
+    return true;
+  };
+  const go = e => {
+    if (won) return;
+    const q = svg.getBoundingClientRect(), x = (e.clientX - q.left) / q.width * 192 - 96, y = (e.clientY - q.top) / q.height * 192 - 96, rho = Math.hypot(x, y);
+    if (rho > R * H) return;
+    const r = Math.min(R - 1, Math.floor(rho / H)), t = off[r] + (r ? Math.floor(((Math.atan2(x, -y) + 2 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI) * n[r]) : 0);
+    if (t === cur) return;
+    if (!stepTo(t) && m.nb[cur].includes(t)) wrong(svg);
+    show();
+    if (cur === 0) { won = true; svg.classList.add('won'); speak(m.name); winNext(1500); }
+  };
+  svg.onpointerdown = e => { down = true; svg.setPointerCapture(e.pointerId); go(e); };
+  svg.onpointermove = e => { if (down) go(e); };
+  svg.onpointerup = svg.onpointercancel = () => { down = false; };
+  show();
 }
 // Puzzle: drag the pieces onto the faint shadow of the picture
 function makePuzzle(){
@@ -531,6 +607,7 @@ function render(quiet){
   else if (cat.type === 'pattern') buildPattern(el, it);
   else if (cat.type === 'connect') buildConnect(el, it);
   else if (cat.type === 'moreless') buildMoreLess(el, it);
+  else if (cat.type === 'curvy') buildCurvy(el, it);
   else if (cat.type === 'dotflash') buildDotFlash(el, it);
   else if (cat.type === 'solar') el.innerHTML = solarSVG(it);
   else if (cat.type === 'text') el.innerHTML = `<div class="glyph ${cat.cls || ''}">${it}</div>`;
